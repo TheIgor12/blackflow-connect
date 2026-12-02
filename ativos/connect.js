@@ -3,11 +3,7 @@ const agendas = [
   {id:'happyfeet', nome:'Clínica de Podologia HappyFEET', cidade:'Jaraguá do Sul', categoria:'Podologia',
    servicos:[], agenda:'clinica-de-podologia-happyfeet'}
 ];
-const exemplos = [
-  {id:'demo-podologia', nome:'Espaço Passo Leve', cidade:'Jaraguá do Sul', categoria:'Podologia', servicos:['Avaliação podológica','Cuidados com os pés']},
-  {id:'demo-odontologia', nome:'Estúdio Sorriso Claro', cidade:'Jaraguá do Sul', categoria:'Odontologia', servicos:['Avaliação odontológica','Limpeza dental']},
-  {id:'demo-estetica', nome:'Ateliê Essência', cidade:'Guaramirim', categoria:'Estética', servicos:['Avaliação estética','Cuidados faciais']}
-];
+const exemplos = [];
 const normalizar = texto => String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function filtrar(itens, cidade, categoria, termo) {
   const c=normalizar(cidade), k=normalizar(categoria);

@@ -1,2 +1,3 @@
 User-agent: *
-Disallow: /
+Disallow: /demonstracao/
+Sitemap: https://connectblackflow.app.br/sitemap.xml

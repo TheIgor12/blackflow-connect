@@ -10,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node scripts/verificar-fase-1.mjs
+      - run: node scripts/testar-consentimento.cjs
   publicar:
     if: github.ref == 'refs/heads/main'
     needs: validar
@@ -30,7 +31,7 @@ jobs:
       - name: Separar arquivos públicos
         run: |
           mkdir _site
-          cp index.html 404.html CNAME .nojekyll robots.txt _site/
+          cp index.html 404.html CNAME .nojekyll robots.txt sitemap.xml _site/
           cp -r ativos _site/
       - uses: actions/upload-pages-artifact@v3
         with:
