@@ -1,7 +1,7 @@
 # BlackFlow Connect
-Base isolada da Fase 1. Não contém busca, perfis reais, agenda, formulários, integração com Supabase ou dados clínicos.
 
-1. No repositório dedicado, selecione GitHub Actions como origem do Pages.
-2. Configure e verifique o domínio personalizado no GitHub antes de apontar o DNS externo.
-3. Publique a página neutra pelo workflow manual. Confirme HTTP, domínio e certificado antes do aceite.
-4. Indexação e sitemap serão habilitados quando a próxima fase entregar somente perfis públicos, conforme a OS 008. Não mudar DNS do BlackFlow principal.
+Demonstração pública da estrutura do portal: navegação, busca por cidade e especialidade, perfis fictícios e apresentação para profissionais. Não coleta dados, não usa pacientes reais e não permite reservas. Publicado no GitHub Pages, sem indexação enquanto estiver em demonstração.
+
+Execute `node scripts/verificar-fase-1.mjs` para validar o pacote. Somente a branch principal publica; dados clínicos, chaves e arquivos de teste não entram no pacote público.
+
+O domínio oficial e o piloto com perfis participantes seguem separados desta demonstração. O piloto deve integrar a agenda existente do BlackFlow, sem criar outra agenda.

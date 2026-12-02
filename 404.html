@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="referrer" content="no-referrer">
-  <title>Página não encontrada | BlackFlow Connect</title>
-  <link rel="stylesheet" href="/ativos/connect.css">
-  <script src="/ativos/rota-perfil.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Página não encontrada | BlackFlow Connect</title>
 </head>
-<body><main><p class="brand">BLACKFLOW CONNECT</p><h1>Página não encontrada</h1><a href="/">Início</a></main></body>
-</html>
+<body><main><p>BLACKFLOW CONNECT</p><h1>Página não encontrada</h1>
+<p>Este endereço não tem um perfil publicado.</p><a id="voltar" href="/">Voltar ao início</a></main>
+<script>
+  (()=>{const base=/^\/blackflow-connect(?:\/|$)/.test(location.pathname)?'/blackflow-connect/':'/';
+  document.body.className='error-page'; document.getElementById('voltar').href=base;
+  const css=document.createElement('link');css.rel='stylesheet';css.href=base+'ativos/connect.css';document.head.append(css);})();
+</script>
+</body></html>
