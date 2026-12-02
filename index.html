@@ -9,8 +9,8 @@
 <meta name="description" content="BlackFlow Connect: encontre serviços e conheça o perfil de quem atende. Portal em demonstração.">
 <meta name="theme-color" content="#0a0820">
 <title>BlackFlow Connect | Encontre atendimento</title>
-<link rel="stylesheet" href="./ativos/connect.css">
-<script src="./ativos/connect.js" type="module"></script>
+<link rel="stylesheet" href="./ativos/connect.css?v=agenda-direta-1">
+<script src="./ativos/connect.js?v=agenda-direta-1" type="module"></script>
 </head>
 <body>
 <a href="#main" class="skip">Ir para o conteúdo</a>
@@ -24,22 +24,15 @@
 <p class="eyebrow"><span></span> CONHEÇA O BLACKFLOW CONNECT</p>
 <h1>O cuidado certo.<br><em>Mais perto de você.</em></h1>
 <p class="lede">Encontre serviços na sua região e conheça quem atende, antes de escolher onde marcar.</p>
-<a class="primary" href="#explorar">Explorar a demonstração <b aria-hidden="true">↓</b></a>
+<a class="primary" href="#explorar">Buscar atendimento <b aria-hidden="true">↓</b></a>
 <p class="scope">Piloto previsto para Jaraguá do Sul, SC.</p>
 </div>
 <div class="graphic" aria-hidden="true"><div class="gridlines"></div><span class="map-label">CONECTE-SE AO CUIDADO</span><svg class="orbit" viewBox="0 0 300 250" fill="none"><ellipse cx="150" cy="126" rx="123" ry="79" transform="rotate(-17 150 126)" stroke="#8c7aff" stroke-opacity=".4"/><ellipse cx="150" cy="126" rx="119" ry="73" transform="rotate(28 150 126)" stroke="#9b97ff" stroke-opacity=".27"/><circle cx="150" cy="126" r="94" stroke="#9483df" stroke-opacity=".22"/><circle cx="261" cy="87" r="6" fill="#f2c264"/><circle cx="63" cy="183" r="4" fill="#adbeff"/><circle cx="224" cy="197" r="4" fill="#f2c264"/></svg><div class="pin"><svg viewBox="0 0 32 32" fill="none"><path d="M25 13c0 6-9 13-9 13s-9-7-9-13a9 9 0 1118 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="13" r="3" stroke="currentColor" stroke-width="1.8"/></svg></div><div class="map-note"><i></i> Jaraguá do Sul <small>Santa Catarina · BR</small></div></div>
 </div></section>
 <section id="explorar" class="directory"><div class="wrap">
-<div class="section-head"><div><p class="eyebrow dark">01 / EXPLORE</p><h2>Encontre por serviço</h2></div><span class="badge">DEMONSTRAÇÃO</span></div>
-<p class="section-lede">Os perfis abaixo são fictícios. Nenhuma reserva será feita ao consultar um exemplo.</p>
-<div class="agenda-bridge" id="agenda-real">
-<div><p class="eyebrow dark">AGENDA REAL BLACKFLOW</p><h3>Já tem o link do profissional?</h3><p>Abra a agenda que a clínica já usa. Os horários são consultados diretamente no BlackFlow.</p></div>
-<form id="agenda-link" aria-label="Abrir agenda real do BlackFlow">
-<label for="endereco-agenda">Link público ou código da clínica</label>
-<div><input id="endereco-agenda" type="text" inputmode="url" maxlength="200" placeholder="Cole o link do BlackFlow" autocomplete="off" spellcheck="false"><button class="primary" type="submit">Abrir agenda ↗</button></div>
-<p id="agenda-aviso" role="status" aria-live="polite"></p>
-</form></div>
-<form id="busca" class="search" aria-label="Filtrar perfis de demonstração">
+<div class="section-head"><div><p class="eyebrow dark">01 / EXPLORE</p><h2>Encontre por serviço</h2></div><span class="badge">ACESSO INICIAL</span></div>
+<p class="section-lede">Quando um resultado tiver agenda disponível, toque em <strong>Ver horários</strong>. Os exemplos ficam identificados e não aceitam reservas.</p>
+<form id="busca" class="search" aria-label="Filtrar resultados de atendimento">
 <label><span>Cidade</span><select id="cidade" name="cidade"><option value="">Todas as cidades</option>
   <optgroup label="Vale do Itapocu">
     <option>Guaramirim</option>
@@ -349,15 +342,15 @@
 </form>
 <div class="results-head"><p id="resultado" role="status" aria-live="polite"></p><button id="limpar" class="clear" type="button">Limpar filtros</button></div>
 <div id="perfis" class="cards"></div>
-<noscript><p>Ative o JavaScript para experimentar os filtros.</p></noscript>
+<noscript><p>Ative o JavaScript para usar os filtros. Você também pode <a href="https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet" rel="noreferrer">ver horários da HappyFEET na agenda oficial</a>.</p></noscript>
 </div></section>
 <section id="como-funciona" class="steps"><div class="wrap">
 <p class="eyebrow dark">02 / COMO FUNCIONA</p><h2>Da busca ao atendimento</h2>
-<div class="steps-grid"><article><span>01</span><h3>Encontre um serviço</h3><p>Filtre pela cidade e pela especialidade que você procura.</p></article><article><span>02</span><h3>Conheça o perfil</h3><p>Veja serviços e informações comerciais de cada estabelecimento participante.</p></article><article><span>03</span><h3>Agende no BlackFlow</h3><p>No piloto, a reserva usará a agenda existente da clínica. Na demonstração, não há reserva real.</p></article></div>
+<div class="steps-grid"><article><span>01</span><h3>Encontre um serviço</h3><p>Filtre pela cidade e pela especialidade que você procura.</p></article><article><span>02</span><h3>Conheça o perfil</h3><p>Veja serviços e informações comerciais de cada estabelecimento participante.</p></article><article><span>03</span><h3>Agende no BlackFlow</h3><p>Toque em Ver horários no resultado com agenda disponível. Você abre a agenda que a clínica já usa, sem copiar link.</p></article></div>
 </div></section>
 <section id="profissional" class="pro"><div class="wrap pro-wrap"><div><p class="eyebrow"><span></span> PARA QUEM ATENDE</p><h2>Seu perfil no Connect.<br>Sua agenda no BlackFlow.</h2><p>O Connect foi pensado para dar visibilidade aos serviços de quem já atende pelo BlackFlow, sem duplicar a agenda.</p></div><a class="primary" href="https://blackflow.app.br/">Conhecer o BlackFlow <b aria-hidden="true">↗</b></a></div></section>
 </main>
-<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Demonstração pública · Não solicita dados pessoais</span></div></footer>
-<dialog id="perfil" aria-labelledby="perfil-titulo"><div class="dialog-top"><p class="eyebrow dark">PERFIL DE DEMONSTRAÇÃO</p><form method="dialog"><button class="close" aria-label="Fechar perfil">×</button></form></div><div id="perfil-corpo"></div><form method="dialog"><button class="primary" type="submit">Voltar para a busca</button></form></dialog>
+<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Vitrine inicial · Reservas nas agendas das clínicas</span></div></footer>
+<dialog id="perfil" aria-labelledby="perfil-titulo"><div class="dialog-top"><p id="perfil-selo" class="eyebrow dark"></p><form method="dialog"><button class="close" aria-label="Fechar perfil">×</button></form></div><div id="perfil-corpo"></div><form method="dialog"><button class="primary" type="submit">Voltar para a busca</button></form></dialog>
 </body>
 </html>

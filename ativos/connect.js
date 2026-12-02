@@ -1,3 +1,8 @@
+// Dados estritamente comerciais autorizados. O endereço é da agenda pública preexistente.
+const agendas = [
+  {id:'happyfeet', nome:'Clínica de Podologia HappyFEET', cidade:'Jaraguá do Sul', categoria:'Podologia',
+   servicos:[], agenda:'clinica-de-podologia-happyfeet'}
+];
 const exemplos = [
   {id:'demo-podologia', nome:'Espaço Passo Leve', cidade:'Jaraguá do Sul', categoria:'Podologia', servicos:['Avaliação podológica','Cuidados com os pés']},
   {id:'demo-odontologia', nome:'Estúdio Sorriso Claro', cidade:'Jaraguá do Sul', categoria:'Odontologia', servicos:['Avaliação odontológica','Limpeza dental']},
@@ -15,25 +20,46 @@ function filtrar(itens, cidade, categoria, termo) {
 }
 const $=id=>document.getElementById(id);
 function criar(tag,texto,classe) {const el=document.createElement(tag);if(texto!==undefined)el.textContent=texto;if(classe)el.className=classe;return el;}
+function linkDaAgenda(slug) {
+  if(typeof slug!=='string'||!/^[a-z0-9][a-z0-9-]{1,39}[a-z0-9]$/.test(slug))return '';
+  const url=new URL('https://blackflow.app.br/a/');
+  url.searchParams.set('c',slug);
+  return url.href;
+}
+function botaoAgenda(p) {
+  const href=linkDaAgenda(p.agenda);
+  if(!href)return null;
+  const a=criar('a','Ver horários','agenda-direta');a.href=href;a.rel='noreferrer';
+  a.setAttribute('aria-label','Ver horários: '+p.nome);
+  return a;
+}
 function abrirPerfil(p) {
   const d=$('perfil'), body=$('perfil-corpo');
   const title=criar('h2',p.nome);title.id='perfil-titulo';
+  const agenda=botaoAgenda(p);
+  $('perfil-selo').textContent=agenda?'AGENDA DA CLÍNICA':'PERFIL DE DEMONSTRAÇÃO';
   const list=criar('ul');p.servicos.forEach(s=>list.append(criar('li',s)));
-  const aviso=criar('p','Este é um exemplo fictício. Reservas não estão disponíveis nesta demonstração.','demo-note');
-  body.replaceChildren(title,criar('p',p.categoria+' · '+p.cidade+', SC'),criar('h3','Serviços de exemplo'),list,aviso);
+  body.replaceChildren(title,criar('p',p.categoria+' · '+p.cidade+', SC'));
+  if(agenda)body.append(criar('p','Consulte e agende na agenda oficial da clínica.'),agenda);
+  else body.append(criar('h3','Serviços de exemplo'),list,criar('p','Este é um exemplo fictício. Reservas não estão disponíveis nesta demonstração.','demo-note'));
   if(!d.open)d.showModal();
 }
 function mostrar() {
-  const perfis=filtrar(exemplos,$('cidade').value,$('categoria').value,$('termo').value);
-  $('resultado').textContent=perfis.length===1?'1 perfil de exemplo':perfis.length+' perfis de exemplo';
+  const perfis=filtrar([...agendas,...exemplos],$('cidade').value,$('categoria').value,$('termo').value);
+  $('resultado').textContent=perfis.length===1?'1 resultado':perfis.length+' resultados';
   const lista=$('perfis');
-  if(!perfis.length){lista.replaceChildren(criar('p','Nenhum exemplo combina com a busca. Tente outra cidade ou serviço.','empty'));return;}
+  if(!perfis.length){lista.replaceChildren(criar('p','Nenhum resultado para essa busca. Tente outra cidade ou serviço.','empty'));return;}
   lista.replaceChildren(...perfis.map(p=>{
     const card=criar('article',undefined,'card'), banner=criar('div',undefined,'card-banner'), body=criar('div',undefined,'card-body');
-    banner.append(criar('span',p.categoria.toUpperCase()+' · EXEMPLO'));
-    const b=criar('button','Ver perfil de exemplo ↗');b.type='button';
-    b.setAttribute('aria-label','Ver perfil de exemplo: '+p.nome);b.addEventListener('click',()=>abrirPerfil(p));
-    body.append(criar('h3',p.nome),criar('p',p.cidade+', SC'),criar('p',p.servicos.join(' · ')),b);
+    const agenda=botaoAgenda(p);
+    banner.append(criar('span',p.categoria.toUpperCase()+(agenda?' · AGENDA DA CLÍNICA':' · EXEMPLO')));
+    const b=criar('button',agenda?'Ver perfil':'Ver perfil de exemplo ↗');b.type='button';
+    b.setAttribute('aria-label',(agenda?'Ver perfil: ':'Ver perfil de exemplo: ')+p.nome);
+    b.addEventListener('click',()=>abrirPerfil(p));
+    body.append(criar('h3',p.nome),criar('p',p.cidade+', SC'));
+    if(p.servicos.length)body.append(criar('p',p.servicos.join(' · ')));
+    if(agenda)body.append(agenda);
+    body.append(b);
     card.append(banner,body);return card;
   }));
 }
@@ -44,32 +70,3 @@ if(typeof document!=='undefined'){
   mostrar();
 }
 
-function linkDaAgenda(input) {
- const texto=String(input??'').trim().slice(0,201); if(texto.length>200)return '';
- const slugValido=s=>/^[a-z0-9][a-z0-9-]{1,39}[a-z0-9]$/i.test(s);
- let id=texto;
- if(!slugValido(id)){
-  let u;try{u=new URL(texto);}catch{return '';}
-  if(u.origin!=='https://blackflow.app.br'||u.username||u.password)return '';
-  const caminho=u.pathname.match(/^\/a\/([a-z0-9-]+)\/?$/i);
-  if(caminho)id=caminho[1];
-  else if(u.pathname==='/a/'||u.pathname==='/a')id=u.searchParams.get('c')??u.search.slice(1);
-  else return '';
- }
- if(!slugValido(id))return '';
- const u=new URL('https://blackflow.app.br/a/');
- u.searchParams.set('c',id.toLowerCase());
- return u.href;
-}
-if(typeof document!=='undefined'){
- const ag=$('agenda-link'), input=$('endereco-agenda'), aviso=$('agenda-aviso');
- const recebido=new URL(location.href).searchParams.get('agenda');
- if(recebido&&linkDaAgenda(recebido))input.value=recebido;
- ag.addEventListener('submit',e=>{
-  e.preventDefault();
-  const url=linkDaAgenda(input.value);
-  if(!url){aviso.textContent='Informe um código ou um link público de agendamento do BlackFlow.';input.focus();return;}
-  aviso.textContent='';
-  location.assign(url);
- });
-}

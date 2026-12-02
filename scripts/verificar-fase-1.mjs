@@ -7,7 +7,8 @@ assert.equal(ler('.nojekyll'),'');
 assert.match(ler('robots.txt'),/Disallow: \//);
 const html=ler('index.html');
 assert.match(html,/meta name="robots" content="noindex,nofollow"/);
-assert.match(html,/Nenhuma reserva será feita/);
+assert.match(html,/os exemplos ficam identificados/i);
+assert.doesNotMatch(html,/endereco-agenda|agenda-link|Cole o link/);
 assert.match(html,/id="busca"/);
 const select=html.match(/<select id="cidade"[^>]*>([\s\S]*?)<\/select>/)[1];
 const municipais=[...select.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]);
@@ -15,7 +16,7 @@ assert.equal(municipais.length,295);
 assert.equal(new Set(municipais).size,295);
 assert.deepEqual(municipais.slice(0,6),['Guaramirim','Massaranduba','Corupá','Schroeder','Jaraguá do Sul','Joinville']);
 
-assert.equal((html.match(/https?:\/\//g)||[]).length,2);
+assert.equal((html.match(/https?:\/\//g)||[]).length,3);
 assert.match(html,/https:\/\/blackflow\.app\.br\//);
 const code=ler('ativos/connect.js');
 assert.doesNotMatch(code,/fetch\s*\(|innerHTML|localStorage|sessionStorage|supabase|service_role/i);
@@ -27,10 +28,10 @@ assert.deepEqual(result("filtrar(exemplos, '', '', 'limpeza dental').map(x=>x.id
 assert.equal(result("filtrar(exemplos,'Guaramirim','Odontologia','').length"),0);
 assert.equal(result("filtrar(exemplos,'','','').length"),3);
 assert.equal(result("filtrar(Array(105).fill(exemplos[0]),'','','').length"),100);
-for(const endereco of ['clinica-demo','https://blackflow.app.br/a/clinica-demo','https://blackflow.app.br/a/?c=clinica-demo']){
- assert.equal(vm.runInContext('linkDaAgenda('+JSON.stringify(endereco)+')',ctx),'https://blackflow.app.br/a/?c=clinica-demo');
-}
-for(const endereco of ['https://externo.example/a/clinica-demo','https://blackflow.app.br.externo.example/a/clinica-demo','https://blackflow.app.br/a/?c=https://externo.example','https://blackflow.app.br/outro/clinica-demo','https://nome@blackflow.app.br/a/clinica-demo']){
+assert.equal(vm.runInContext('linkDaAgenda(agendas[0].agenda)',ctx),'https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet');
+assert.equal(vm.runInContext('linkDaAgenda(exemplos[0].agenda)',ctx),'');
+assert.deepEqual(result("filtrar([...agendas,...exemplos],'Jaragua do Sul','podologia','happyfeet').map(x=>x.id)"),['happyfeet']);
+for(const endereco of ['https://externo.example/a/clinica-demo','//blackflow.app.br','c=clinica-demo','../agenda','nome@dominio','a','A-b']){
  assert.equal(vm.runInContext('linkDaAgenda('+JSON.stringify(endereco)+')',ctx),'');
 }
 const cores=ler('ativos/connect.css');
