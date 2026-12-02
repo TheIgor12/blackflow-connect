@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <meta name="description" content="BlackFlow Connect: encontre serviços e conheça o perfil de quem atende. Portal em demonstração.">
-<meta name="theme-color" content="#0c1512">
+<meta name="theme-color" content="#0a0820">
 <title>BlackFlow Connect | Encontre atendimento</title>
 <link rel="stylesheet" href="./ativos/connect.css">
 <script src="./ativos/connect.js" type="module"></script>
@@ -15,7 +15,7 @@
 <body>
 <a href="#main" class="skip">Ir para o conteúdo</a>
 <header class="top"><div class="wrap top-inner">
-<a class="logo" href="./" aria-label="BlackFlow Connect, início"><span class="mark" aria-hidden="true">B</span><span>BlackFlow<strong>Connect</strong></span></a>
+<a class="logo" href="./" aria-label="BlackFlow Connect, início"><img class="mark" src="./ativos/blackflow-icone.png" width="36" height="36" alt=""><span>BlackFlow<strong>Connect</strong></span></a>
 <nav aria-label="Navegação principal"><a href="#explorar">Explorar</a><a href="#como-funciona">Como funciona</a><a class="navpro" href="#profissional">Para profissionais ↗</a></nav>
 </div></header>
 <main id="main">
@@ -27,11 +27,18 @@
 <a class="primary" href="#explorar">Explorar a demonstração <b aria-hidden="true">↓</b></a>
 <p class="scope">Piloto previsto para Jaraguá do Sul, SC.</p>
 </div>
-<div class="graphic" aria-hidden="true"><div class="gridlines"></div><span class="map-label">CONECTE-SE AO CUIDADO</span><svg class="orbit" viewBox="0 0 300 250" fill="none"><ellipse cx="150" cy="126" rx="123" ry="79" transform="rotate(-17 150 126)" stroke="#b1ff9b" stroke-opacity=".4"/><ellipse cx="150" cy="126" rx="119" ry="73" transform="rotate(28 150 126)" stroke="#92c6a0" stroke-opacity=".27"/><circle cx="150" cy="126" r="94" stroke="#819f86" stroke-opacity=".22"/><circle cx="261" cy="87" r="6" fill="#c2ff99"/><circle cx="63" cy="183" r="4" fill="#adbeff"/><circle cx="224" cy="197" r="4" fill="#c2ff99"/></svg><div class="pin"><svg viewBox="0 0 32 32" fill="none"><path d="M25 13c0 6-9 13-9 13s-9-7-9-13a9 9 0 1118 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="13" r="3" stroke="currentColor" stroke-width="1.8"/></svg></div><div class="map-note"><i></i> Jaraguá do Sul <small>Santa Catarina · BR</small></div></div>
+<div class="graphic" aria-hidden="true"><div class="gridlines"></div><span class="map-label">CONECTE-SE AO CUIDADO</span><svg class="orbit" viewBox="0 0 300 250" fill="none"><ellipse cx="150" cy="126" rx="123" ry="79" transform="rotate(-17 150 126)" stroke="#8c7aff" stroke-opacity=".4"/><ellipse cx="150" cy="126" rx="119" ry="73" transform="rotate(28 150 126)" stroke="#9b97ff" stroke-opacity=".27"/><circle cx="150" cy="126" r="94" stroke="#9483df" stroke-opacity=".22"/><circle cx="261" cy="87" r="6" fill="#f2c264"/><circle cx="63" cy="183" r="4" fill="#adbeff"/><circle cx="224" cy="197" r="4" fill="#f2c264"/></svg><div class="pin"><svg viewBox="0 0 32 32" fill="none"><path d="M25 13c0 6-9 13-9 13s-9-7-9-13a9 9 0 1118 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="13" r="3" stroke="currentColor" stroke-width="1.8"/></svg></div><div class="map-note"><i></i> Jaraguá do Sul <small>Santa Catarina · BR</small></div></div>
 </div></section>
 <section id="explorar" class="directory"><div class="wrap">
 <div class="section-head"><div><p class="eyebrow dark">01 / EXPLORE</p><h2>Encontre por serviço</h2></div><span class="badge">DEMONSTRAÇÃO</span></div>
-<p class="section-lede">Experimente a busca com perfis fictícios. Nenhuma reserva será feita.</p>
+<p class="section-lede">Os perfis abaixo são fictícios. Nenhuma reserva será feita ao consultar um exemplo.</p>
+<div class="agenda-bridge" id="agenda-real">
+<div><p class="eyebrow dark">AGENDA REAL BLACKFLOW</p><h3>Já tem o link do profissional?</h3><p>Abra a agenda que a clínica já usa. Os horários são consultados diretamente no BlackFlow.</p></div>
+<form id="agenda-link" aria-label="Abrir agenda real do BlackFlow">
+<label for="endereco-agenda">Link público ou código da clínica</label>
+<div><input id="endereco-agenda" type="text" inputmode="url" maxlength="200" placeholder="Cole o link do BlackFlow" autocomplete="off" spellcheck="false"><button class="primary" type="submit">Abrir agenda ↗</button></div>
+<p id="agenda-aviso" role="status" aria-live="polite"></p>
+</form></div>
 <form id="busca" class="search" aria-label="Filtrar perfis de demonstração">
 <label><span>Cidade</span><select id="cidade" name="cidade"><option value="">Todas as cidades</option><option>Jaraguá do Sul</option><option>Guaramirim</option></select></label>
 <label><span>Especialidade</span><select id="categoria" name="categoria"><option value="">Todas as especialidades</option><option>Podologia</option><option>Odontologia</option><option>Estética</option></select></label>
@@ -48,7 +55,7 @@
 </div></section>
 <section id="profissional" class="pro"><div class="wrap pro-wrap"><div><p class="eyebrow"><span></span> PARA QUEM ATENDE</p><h2>Seu perfil no Connect.<br>Sua agenda no BlackFlow.</h2><p>O Connect foi pensado para dar visibilidade aos serviços de quem já atende pelo BlackFlow, sem duplicar a agenda.</p></div><a class="primary" href="https://blackflow.app.br/">Conhecer o BlackFlow <b aria-hidden="true">↗</b></a></div></section>
 </main>
-<footer class="footer"><div class="wrap"><span>BlackFlow Connect · BlackSolutions</span><span>Demonstração pública · Não solicita dados pessoais</span></div></footer>
+<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Demonstração pública · Não solicita dados pessoais</span></div></footer>
 <dialog id="perfil" aria-labelledby="perfil-titulo"><div class="dialog-top"><p class="eyebrow dark">PERFIL DE DEMONSTRAÇÃO</p><form method="dialog"><button class="close" aria-label="Fechar perfil">×</button></form></div><div id="perfil-corpo"></div><form method="dialog"><button class="primary" type="submit">Voltar para a busca</button></form></dialog>
 </body>
 </html>

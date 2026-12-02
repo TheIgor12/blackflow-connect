@@ -43,3 +43,33 @@ if(typeof document!=='undefined'){
   $('limpar').addEventListener('click',()=>{formulario.reset();mostrar();$('termo').focus();});
   mostrar();
 }
+
+function linkDaAgenda(input) {
+ const texto=String(input??'').trim().slice(0,201); if(texto.length>200)return '';
+ const slugValido=s=>/^[a-z0-9][a-z0-9-]{1,39}[a-z0-9]$/i.test(s);
+ let id=texto;
+ if(!slugValido(id)){
+  let u;try{u=new URL(texto);}catch{return '';}
+  if(u.origin!=='https://blackflow.app.br'||u.username||u.password)return '';
+  const caminho=u.pathname.match(/^\/a\/([a-z0-9-]+)\/?$/i);
+  if(caminho)id=caminho[1];
+  else if(u.pathname==='/a/'||u.pathname==='/a')id=u.searchParams.get('c')??u.search.slice(1);
+  else return '';
+ }
+ if(!slugValido(id))return '';
+ const u=new URL('https://blackflow.app.br/a/');
+ u.searchParams.set('c',id.toLowerCase());
+ return u.href;
+}
+if(typeof document!=='undefined'){
+ const ag=$('agenda-link'), input=$('endereco-agenda'), aviso=$('agenda-aviso');
+ const recebido=new URL(location.href).searchParams.get('agenda');
+ if(recebido&&linkDaAgenda(recebido))input.value=recebido;
+ ag.addEventListener('submit',e=>{
+  e.preventDefault();
+  const url=linkDaAgenda(input.value);
+  if(!url){aviso.textContent='Informe um código ou um link público de agendamento do BlackFlow.';input.focus();return;}
+  aviso.textContent='';
+  location.assign(url);
+ });
+}
