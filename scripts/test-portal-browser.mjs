@@ -24,7 +24,15 @@ try{
   await page.goto(ix);
   assert.equal(await page.locator('article.card').count(),3);
   const filtros=page.getByRole('form',{name:'Filtrar perfis de demonstração'});
-  await filtros.getByLabel('Cidade').selectOption('Jaraguá do Sul');
+  const cidade=filtros.getByLabel('Cidade');
+  assert.equal(await cidade.locator('option').count(),296);
+  for(const nova of ['Corupá','Massaranduba','Schroeder','Joinville']){
+   await cidade.selectOption(nova);
+   await filtros.getByRole('button',{name:'Buscar'}).click();
+   await page.getByText('Nenhum exemplo combina',{exact:false}).waitFor();
+   assert.equal(await cidade.inputValue(),nova);
+  }
+  await cidade.selectOption('Jaraguá do Sul');
   await filtros.getByLabel('Especialidade').selectOption('Podologia');
   await filtros.getByLabel('Serviço ou nome').fill('pes');
   await filtros.getByRole('button',{name:'Buscar'}).click();

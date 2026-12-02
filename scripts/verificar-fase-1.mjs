@@ -9,6 +9,12 @@ const html=ler('index.html');
 assert.match(html,/meta name="robots" content="noindex,nofollow"/);
 assert.match(html,/Nenhuma reserva será feita/);
 assert.match(html,/id="busca"/);
+const select=html.match(/<select id="cidade"[^>]*>([\s\S]*?)<\/select>/)[1];
+const municipais=[...select.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]);
+assert.equal(municipais.length,295);
+assert.equal(new Set(municipais).size,295);
+assert.deepEqual(municipais.slice(0,6),['Guaramirim','Massaranduba','Corupá','Schroeder','Jaraguá do Sul','Joinville']);
+
 assert.equal((html.match(/https?:\/\//g)||[]).length,2);
 assert.match(html,/https:\/\/blackflow\.app\.br\//);
 const code=ler('ativos/connect.js');
