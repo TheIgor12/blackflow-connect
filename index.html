@@ -5,13 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index,follow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' data: https://www.google-analytics.com; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-K8GiL/cjjMMGJ+hmGjlt18dChc+WnBMFhZJWkHEhYsU='; style-src 'self' 'sha256-CqWTWHgPTAgwlxQTT0UHoiWvKdGNTr9W6GnB/VdIcnI='; connect-src https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' data: https://www.google-analytics.com; form-action 'none'; object-src 'none'; base-uri 'none'">
 <meta name="description" content="BlackFlow Connect: encontre serviços e conheça o perfil de quem atende. Plataforma da BlackSolutions.">
 <meta name="theme-color" content="#0a0820">
 <title>BlackFlow Connect | Encontre atendimento</title>
 <link rel="stylesheet" href="./ativos/connect.css?v=organico-1">
 <script src="./ativos/connect.js?v=organico-1" type="module"></script>
-<link rel="canonical" href="https://connectblackflow.app.br/"></head>
+<link rel="canonical" href="https://connectblackflow.app.br/"><style>
+#consentimento-connect{width:min(32rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);margin:auto;padding:clamp(1rem,4vw,1.65rem);overflow:auto;border:1px solid #ded9f1;border-radius:1.2rem;color:#17143d;background:#fff;box-shadow:0 12px 52px #0a08204d}
+#consentimento-connect::backdrop{background:#0a082063}
+#consentimento-connect h2{font-size:1.35rem;margin:0 0 .7rem;padding-inline-end:3rem;line-height:1.24}
+#consentimento-connect p{margin:.5rem 0 .9rem;line-height:1.5}
+#consentimento-connect details{font-size:.9rem;margin:.65rem 0 1rem}
+#consentimento-connect summary{cursor:pointer;text-decoration:underline}
+#consentimento-connect .cookies-fechar{position:absolute;top:.45rem;right:.45rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:#f2effb;color:#19143c;font-size:1.25rem;cursor:pointer}
+#consentimento-connect .cookies-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#consentimento-connect .cookies-acoes button{min-height:2.75rem;padding:.45rem .35rem;border:1px solid #4b3aaa;border-radius:.6rem;background:#fff;color:#342680;font-weight:650;cursor:pointer}
+#consentimento-connect .cookies-acoes button:hover{background:#f2effb}
+#preferencias-cookies{padding:.25rem 0;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+</style>
+</head>
 <body>
 <a href="#main" class="skip">Ir para o conteúdo</a>
 <header class="top"><div class="wrap top-inner">
@@ -354,13 +367,45 @@
 <p>Fale com a equipe do Connect sobre a plataforma. Para agendar, use a agenda da clínica.</p>
 <p><a class="agenda-direta" href="https://wa.me/5547988432859" data-contato-marca rel="noreferrer">WhatsApp da BlackSolutions</a></p>
 <p><a href="https://www.instagram.com/connectblackflow/" rel="noreferrer">Instagram @connectblackflow</a></p>
-<h2>Privacidade e métricas</h2>
-<p>Com sua autorização, o Google Analytics mede visitas e cliques para a agenda e para o contato da marca. Não enviamos nome, telefone, termos pesquisados, prontuários ou dados de agendamento. Recusar não impede o uso do portal.</p>
-<button class="primary" type="button" data-consent-analytics="allow">Aceitar métricas</button>
-<button class="clear" type="button" data-consent-analytics="deny">Recusar ou revogar</button>
 </div></section>
 <script src="./ativos/metricas-connect.js?v=1" data-ga4-connect="G-013G8CH652" defer></script></main>
-<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Plataforma da BlackSolutions · Reservas nas agendas das clínicas</span></div></footer>
+<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Plataforma da BlackSolutions · Reservas nas agendas das clínicas</span><button id="preferencias-cookies" type="button">Prefer&ecirc;ncias de cookies</button></div></footer>
 <dialog id="perfil" aria-labelledby="perfil-titulo"><div class="dialog-top"><p id="perfil-selo" class="eyebrow dark"></p><form method="dialog"><button class="close" aria-label="Fechar perfil">×</button></form></div><div id="perfil-corpo"></div><form method="dialog"><button class="primary" type="submit">Voltar para a busca</button></form></dialog>
+
+<dialog id="consentimento-connect" aria-labelledby="cookies-titulo" aria-describedby="cookies-resumo">
+<button class="cookies-fechar" type="button" aria-label="Fechar sem aceitar" autofocus>&times;</button>
+<h2 id="cookies-titulo">Cookies de m&eacute;tricas</h2>
+<p id="cookies-resumo">Com sua autoriza&ccedil;&atilde;o, o Google Analytics mede visitas e cliques em hor&aacute;rios e no contato da BlackSolutions. Voc&ecirc; pode usar o Connect sem aceitar.</p>
+<details><summary>O que medimos</summary><p>N&atilde;o enviamos nome, telefone, termos pesquisados, prontu&aacute;rios ou dados de agendamento. Voc&ecirc; pode mudar sua escolha em Prefer&ecirc;ncias de cookies, no rodap&eacute;.</p></details>
+<div class="cookies-acoes"><button type="button" data-consent-analytics="deny">Recusar</button><button type="button" data-consent-analytics="allow">Aceitar</button></div>
+</dialog>
+<script>
+(() => {
+ const box = document.getElementById('consentimento-connect');
+ const link = document.getElementById('preferencias-cookies');
+ if (!box || !link || typeof box.showModal !== 'function') return;
+ const key = 'bf-connect-analytics-v1';
+ const paused = 'bf-connect-popup-adiado';
+ function read(store, item) { try { return window[store].getItem(item); } catch { return null; } }
+ function open() { if (!box.open) box.showModal(); }
+ link.addEventListener('click', open);
+ box.querySelector('.cookies-fechar').addEventListener('click', () => box.close('adiar'));
+ box.addEventListener('click', (e) => {
+   if (e.target.closest('[data-consent-analytics]')) queueMicrotask(() => { if (box.open) box.close('escolha'); });
+ });
+ box.addEventListener('close', () => {
+   if (box.returnValue !== 'escolha' && !read('localStorage', key)) {
+     try { sessionStorage.setItem(paused, '1'); } catch {}
+   }
+   box.returnValue = '';
+ });
+ function firstVisit() {
+   const choice = read('localStorage', key);
+   if (choice !== 'aceito' && choice !== 'recusado' && !read('sessionStorage', paused)) open();
+ }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', firstVisit, {once:true});
+ else firstVisit();
+})();
+</script>
 </body>
 </html>
