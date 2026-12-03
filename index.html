@@ -6,11 +6,11 @@
 <meta name="robots" content="index,follow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-K8GiL/cjjMMGJ+hmGjlt18dChc+WnBMFhZJWkHEhYsU='; style-src 'self' 'sha256-CqWTWHgPTAgwlxQTT0UHoiWvKdGNTr9W6GnB/VdIcnI='; connect-src https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' data: https://www.google-analytics.com; form-action 'none'; object-src 'none'; base-uri 'none'">
-<meta name="description" content="BlackFlow Connect: encontre serviços e conheça o perfil de quem atende. Plataforma da BlackSolutions.">
+<meta name="description" content="Conheça as clínicas com agenda disponível na fase inicial do BlackFlow Connect em Jaraguá do Sul. Plataforma da BlackSolutions.">
 <meta name="theme-color" content="#0a0820">
-<title>BlackFlow Connect | Encontre atendimento</title>
+<title>BlackFlow Connect | Agendas em Jaraguá do Sul</title>
 <link rel="stylesheet" href="./ativos/connect.css?v=organico-1">
-<script src="./ativos/connect.js?v=organico-1" type="module"></script>
+<script src="./ativos/connect.js?v=os010-1" type="module"></script>
 <link rel="canonical" href="https://connectblackflow.app.br/"><style>
 #consentimento-connect{width:min(32rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);margin:auto;padding:clamp(1rem,4vw,1.65rem);overflow:auto;border:1px solid #ded9f1;border-radius:1.2rem;color:#17143d;background:#fff;box-shadow:0 12px 52px #0a08204d}
 #consentimento-connect::backdrop{background:#0a082063}
@@ -36,9 +36,9 @@
 <div class="intro">
 <p class="eyebrow"><span></span> CONHEÇA O BLACKFLOW CONNECT</p>
 <h1>O cuidado certo.<br><em>Mais perto de você.</em></h1>
-<p class="lede">Encontre serviços na sua região e conheça quem atende, antes de escolher onde marcar.</p>
-<a class="primary" href="#explorar">Buscar atendimento <b aria-hidden="true">↓</b></a>
-<p class="scope">Piloto previsto para Jaraguá do Sul, SC.</p>
+<p class="lede">Conheça as primeiras clínicas com agenda disponível nesta etapa inicial em Jaraguá do Sul.</p>
+<a class="primary" href="#explorar">Ver quem já atende <b aria-hidden="true">↓</b></a>
+<p class="scope">Novos estabelecimentos aparecerão à medida que aderirem.</p>
 </div>
 <div class="graphic" aria-hidden="true"><div class="gridlines"></div><span class="map-label">CONECTE-SE AO CUIDADO</span><svg class="orbit" viewBox="0 0 300 250" fill="none"><ellipse cx="150" cy="126" rx="123" ry="79" transform="rotate(-17 150 126)" stroke="#8c7aff" stroke-opacity=".4"/><ellipse cx="150" cy="126" rx="119" ry="73" transform="rotate(28 150 126)" stroke="#9b97ff" stroke-opacity=".27"/><circle cx="150" cy="126" r="94" stroke="#9483df" stroke-opacity=".22"/><circle cx="261" cy="87" r="6" fill="#f2c264"/><circle cx="63" cy="183" r="4" fill="#adbeff"/><circle cx="224" cy="197" r="4" fill="#f2c264"/></svg><div class="pin"><svg viewBox="0 0 32 32" fill="none"><path d="M25 13c0 6-9 13-9 13s-9-7-9-13a9 9 0 1118 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="13" r="3" stroke="currentColor" stroke-width="1.8"/></svg></div><div class="map-note"><i></i> Jaraguá do Sul <small>Santa Catarina · BR</small></div></div>
 </div></section>
@@ -357,6 +357,12 @@
 <div id="perfis" class="cards"></div>
 <noscript><p>Ative o JavaScript para usar os filtros. Você também pode <a href="https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet" rel="noreferrer">ver horários da HappyFEET na agenda oficial</a>.</p></noscript>
 </div></section>
+<section id="link-recebido" class="steps" aria-labelledby="titulo-link-recebido"><div class="wrap">
+<div class="agenda-bridge">
+<div><p class="eyebrow dark">OPCIONAL</p><h3 id="titulo-link-recebido">Já recebeu o link de uma agenda?</h3><p id="agenda-orientacao">Cole aqui o endereço oficial do BlackFlow que a clínica enviou. Se encontrou a clínica acima, use Ver horários.</p></div>
+<form id="agenda-form" hidden novalidate><label for="agenda-link">Link da agenda</label><div><input id="agenda-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" aria-describedby="agenda-orientacao agenda-aviso" placeholder="https://blackflow.app.br/a/?c=…"><button class="primary" type="submit">Abrir agenda</button></div><p id="agenda-aviso" role="status"></p></form>
+</div>
+</div></section>
 <section id="como-funciona" class="steps"><div class="wrap">
 <p class="eyebrow dark">02 / COMO FUNCIONA</p><h2>Da busca ao atendimento</h2>
 <div class="steps-grid"><article><span>01</span><h3>Encontre um serviço</h3><p>Filtre pela cidade e pela especialidade que você procura.</p></article><article><span>02</span><h3>Conheça o perfil</h3><p>Veja serviços e informações comerciais de cada estabelecimento participante.</p></article><article><span>03</span><h3>Agende no BlackFlow</h3><p>Toque em Ver horários no resultado com agenda disponível. Você abre a agenda que a clínica já usa, sem copiar link.</p></article></div>
@@ -369,7 +375,7 @@
 <p><a href="https://www.instagram.com/connectblackflow/" rel="noreferrer">Instagram @connectblackflow</a></p>
 </div></section>
 <script src="./ativos/metricas-connect.js?v=1" data-ga4-connect="G-013G8CH652" defer></script></main>
-<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Plataforma da BlackSolutions · Reservas nas agendas das clínicas</span><button id="preferencias-cookies" type="button">Prefer&ecirc;ncias de cookies</button></div></footer>
+<footer class="footer"><div class="wrap"><span>BlackFlow Connect · <a href="https://blacksolutions.net.br/">BlackSolutions</a></span><span>Esta vitrine não solicita dados pessoais. Reservas nas agendas das clínicas.</span><button id="preferencias-cookies" type="button">Prefer&ecirc;ncias de cookies</button></div></footer>
 <dialog id="perfil" aria-labelledby="perfil-titulo"><div class="dialog-top"><p id="perfil-selo" class="eyebrow dark"></p><form method="dialog"><button class="close" aria-label="Fechar perfil">×</button></form></div><div id="perfil-corpo"></div><form method="dialog"><button class="primary" type="submit">Voltar para a busca</button></form></dialog>
 
 <dialog id="consentimento-connect" aria-labelledby="cookies-titulo" aria-describedby="cookies-resumo">
