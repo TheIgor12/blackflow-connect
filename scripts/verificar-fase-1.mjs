@@ -26,15 +26,22 @@ assert.equal(municipais.length,295);
 assert.equal(new Set(municipais).size,295);
 assert.deepEqual(municipais.slice(0,6),['Guaramirim','Massaranduba','Corupá','Schroeder','Jaraguá do Sul','Joinville']);
 
-assert.match(html,/https:\/\/blackflow\.app\.br\//);
+assert.match(html,/connect-src https:\/\/blszdbjpxgtloblxlusr\.supabase\.co/);
 const code=ler('ativos/connect.js');
-assert.doesNotMatch(code,/fetch\s*\(|innerHTML|localStorage|sessionStorage|supabase|service_role/i);
+assert.doesNotMatch(code,/innerHTML|localStorage|sessionStorage|service_role|sb_secret/i);
+assert.match(code,/\/rest\/v1\/rpc\/bf_connect_diretorio/);
 const ctx=vm.createContext({URL});
 vm.runInContext(code,ctx);
 const result=expr=>JSON.parse(JSON.stringify(vm.runInContext(expr,ctx)));
-assert.equal(vm.runInContext('linkDaAgenda(agendas[0].agenda)',ctx),'https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet');
-assert.deepEqual(result('agendas.map(p=>p.id)'),['happyfeet']);
-assert.deepEqual(result("filtrar(agendas,'Jaragua do Sul','podologia','happyfeet').map(x=>x.id)"),['happyfeet']);
+const perfis = result(`[
+  perfilPublico({nome:'Clínica Exemplo',cidade:'Jaraguá do Sul',uf:'SC',segmento:'podologia',agenda:'clinica-exemplo'}),
+  perfilPublico({nome:'Clínica Exemplo',cidade:'São Paulo',uf:'SP',segmento:'odontologia',agenda:'exemplo-sp'}),
+  perfilPublico({nome:'Inválido',cidade:'São Paulo',uf:'SP',segmento:'invalido',agenda:'exemplo-invalido'})
+]`);
+assert.equal(perfis[2],null);
+const dados = JSON.stringify(perfis.slice(0,2));
+assert.deepEqual(result(`filtrar(${dados},'Jaragua do Sul','podologia','exemplo').map(p=>p.id)`),['clinica-exemplo']);
+assert.deepEqual(result(`filtrar(${dados},'São Paulo / SP','odontologia','exemplo').map(p=>p.id)`),['exemplo-sp']);
 for(const endereco of ['https://externo.example/a/clinica-demo','//blackflow.app.br','c=clinica-demo','../agenda','nome@dominio','a','A-b']){
  assert.equal(vm.runInContext('linkDaAgenda('+JSON.stringify(endereco)+')',ctx),'');
 }

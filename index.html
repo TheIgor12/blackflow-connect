@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index,follow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-K8GiL/cjjMMGJ+hmGjlt18dChc+WnBMFhZJWkHEhYsU='; style-src 'self' 'sha256-CqWTWHgPTAgwlxQTT0UHoiWvKdGNTr9W6GnB/VdIcnI='; connect-src https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' data: https://www.google-analytics.com; form-action 'none'; object-src 'none'; base-uri 'none'">
-<meta name="description" content="Conheça as clínicas com agenda disponível na fase inicial do BlackFlow Connect em Jaraguá do Sul. Plataforma da BlackSolutions.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-K8GiL/cjjMMGJ+hmGjlt18dChc+WnBMFhZJWkHEhYsU='; style-src 'self' 'sha256-CqWTWHgPTAgwlxQTT0UHoiWvKdGNTr9W6GnB/VdIcnI='; connect-src https://blszdbjpxgtloblxlusr.supabase.co https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' data: https://www.google-analytics.com; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta name="description" content="Encontre estabelecimentos no BlackFlow Connect e consulte a agenda oficial de cada negócio.">
 <meta name="theme-color" content="#0a0820">
-<title>BlackFlow Connect | Agendas em Jaraguá do Sul</title>
+<title>BlackFlow Connect | Encontre estabelecimentos e consulte horários</title>
 <link rel="stylesheet" href="./ativos/connect.css?v=organico-1">
-<script src="./ativos/connect.js?v=os010-1" type="module"></script>
+<script src="./ativos/connect.js?v=connect-cadastro-1" type="module"></script>
 <link rel="canonical" href="https://connectblackflow.app.br/"><style>
 #consentimento-connect{width:min(32rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);margin:auto;padding:clamp(1rem,4vw,1.65rem);overflow:auto;border:1px solid #ded9f1;border-radius:1.2rem;color:#17143d;background:#fff;box-shadow:0 12px 52px #0a08204d}
 #consentimento-connect::backdrop{background:#0a082063}
@@ -36,7 +36,7 @@
 <div class="intro">
 <p class="eyebrow"><span></span> CONHEÇA O BLACKFLOW CONNECT</p>
 <h1>O cuidado certo.<br><em>Mais perto de você.</em></h1>
-<p class="lede">Conheça as primeiras clínicas com agenda disponível nesta etapa inicial em Jaraguá do Sul.</p>
+<p class="lede">Encontre estabelecimentos cadastrados no BlackFlow e consulte a agenda de cada negócio.</p>
 <a class="primary" href="#explorar">Ver quem já atende <b aria-hidden="true">↓</b></a>
 <p class="scope">Novos estabelecimentos aparecerão à medida que aderirem.</p>
 </div>
@@ -349,13 +349,13 @@
     <option>Zortéa</option>
   </optgroup>
 </select></label>
-<label><span>Especialidade</span><select id="categoria" name="categoria"><option value="">Todas as especialidades</option><option>Podologia</option><option>Odontologia</option><option>Estética</option></select></label>
+<label><span>Especialidade</span><select id="categoria" name="categoria"><option value="">Todas as especialidades</option><option>Podologia</option><option>Odontologia</option><option>Estética</option><option>Beleza</option><option>Barbearia</option><option>Biomedicina</option></select></label>
 <label class="keyword"><span>Serviço ou nome</span><input id="termo" name="termo" type="search" maxlength="100" placeholder="Ex.: podologia"></label>
 <button class="primary search-button" type="submit">Buscar <b aria-hidden="true">↗</b></button>
 </form>
 <div class="results-head"><p id="resultado" role="status" aria-live="polite"></p><button id="limpar" class="clear" type="button">Limpar filtros</button></div>
 <div id="perfis" class="cards"></div>
-<noscript><p>Ative o JavaScript para usar os filtros. Você também pode <a href="https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet" rel="noreferrer">ver horários da HappyFEET na agenda oficial</a>.</p></noscript>
+<noscript><p>Ative o JavaScript para consultar os estabelecimentos e abrir a agenda.</p></noscript>
 </div></section>
 <section id="link-recebido" class="steps" aria-labelledby="titulo-link-recebido"><div class="wrap">
 <div class="agenda-bridge">

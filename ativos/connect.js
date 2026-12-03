@@ -1,15 +1,40 @@
-// Dados estritamente comerciais autorizados. O endereço é da agenda pública preexistente.
-const agendas = [
-  {id:'happyfeet', nome:'Clínica de Podologia HappyFEET', cidade:'Jaraguá do Sul', categoria:'Podologia',
-   servicos:[], agenda:'clinica-de-podologia-happyfeet'}
-];
+let agendas = [];
+const categorias = {
+  podologia:'Podologia', estetica:'Estética', beleza:'Beleza',
+  barbearia:'Barbearia', biomedicina:'Biomedicina', odontologia:'Odontologia'
+};
+const municipioFiltro = p => p.uf==='SC'?p.cidade:p.cidade+' / '+p.uf;
+const localizacao = p => p.cidade+', '+p.uf;
+function perfilPublico(p) {
+  if (!p || !Object.hasOwn(categorias,p.segmento) || !linkDaAgenda(p.agenda)) return null;
+  return {...p,id:p.agenda,categoria:categorias[p.segmento],servicos:[]};
+}
+async function carregarDiretorio() {
+  const resposta=await fetch('https://blszdbjpxgtloblxlusr.supabase.co/rest/v1/rpc/bf_connect_diretorio',{
+    headers:{apikey:'sb_publishable_0Tns_mDN2N1iQmw_sEzFXw_SRMy1uXK'}, cache:'no-store'
+  });
+  if(!resposta.ok)throw new Error('Diretório indisponível');
+  const dados=await resposta.json();
+  agendas=dados.map(perfilPublico).filter(Boolean);
+  const cidades=$('cidade'), existentes=new Set([...cidades.options].map(o=>normalizar(o.value)));
+  for(const perfil of agendas){
+    const cidade=municipioFiltro(perfil), chave=normalizar(cidade);
+    if(existentes.has(chave))continue;
+    cidades.add(new Option(cidade,cidade));
+    existentes.add(chave);
+  }
+  mostrar();
+  const slug=new URLSearchParams(location.search).get('agenda');
+  const perfil=agendas.find(p=>p.agenda===slug);
+  if(perfil)abrirPerfil(perfil);
+}
 const normalizar = texto => String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function filtrar(itens, cidade, categoria, termo) {
   const c=normalizar(cidade), k=normalizar(categoria);
   const palavras=normalizar(termo).slice(0,100).split(/\s+/).filter(Boolean);
   return itens.filter(p=>{
-    if(c&&normalizar(p.cidade)!==c||k&&normalizar(p.categoria)!==k)return false;
-    const texto=normalizar([p.nome,p.cidade,p.categoria,...p.servicos].join(' '));
+    if(c&&normalizar(municipioFiltro(p))!==c||k&&normalizar(p.categoria)!==k)return false;
+    const texto=normalizar([p.nome,p.cidade,p.uf,p.categoria,...p.servicos].join(' '));
     return palavras.every(x=>texto.includes(x));
   }).slice(0,100);
 }
@@ -30,8 +55,9 @@ function agendaDoLinkRecebido(texto) {
 function botaoAgenda(p) {
   const href=linkDaAgenda(p.agenda);
   if(!href)return null;
-  const a=criar('a','Ver horários','agenda-direta');a.href=href;a.rel='noreferrer';
-  a.setAttribute('aria-label','Ver horários: '+p.nome);
+  const rotulo=p.disponivel?'Ver horários':'Consultar agenda';
+  const a=criar('a',rotulo,'agenda-direta');a.href=href;a.rel='noreferrer';
+  a.setAttribute('aria-label',rotulo+': '+p.nome);
   return a;
 }
 function abrirPerfil(p) {
@@ -39,8 +65,9 @@ function abrirPerfil(p) {
   const title=criar('h2',p.nome);title.id='perfil-titulo';
   const agenda=botaoAgenda(p);
   $('perfil-selo').textContent='AGENDA DA CLÍNICA';
-  body.replaceChildren(title,criar('p',p.categoria+' · '+p.cidade+', SC'));
-  if(agenda)body.append(criar('p','Consulte e agende na agenda oficial da clínica.'),agenda);
+  body.replaceChildren(title,criar('p',p.categoria+' · '+localizacao(p)));
+  if(p.endereco)body.append(criar('p',p.endereco));
+  if(agenda)body.append(criar('p',p.disponivel?'Consulte e agende na agenda oficial.':'Os horários serão exibidos quando o estabelecimento configurar a agenda.'),agenda);
   if(!d.open)d.showModal();
 }
 function mostrar() {
@@ -55,8 +82,8 @@ function mostrar() {
     const b=criar('button','Ver perfil');b.type='button';
     b.setAttribute('aria-label','Ver perfil: '+p.nome);
     b.addEventListener('click',()=>abrirPerfil(p));
-    body.append(criar('h3',p.nome),criar('p',p.cidade+', SC'));
-    if(p.servicos.length)body.append(criar('p',p.servicos.join(' · ')));
+    body.append(criar('h3',p.nome),criar('p',localizacao(p)));
+    if(p.endereco)body.append(criar('p',p.endereco));
     if(agenda)body.append(agenda);
     body.append(b);
     card.append(banner,body);return card;
@@ -77,6 +104,9 @@ if(typeof document!=='undefined'){
   const formulario=$('busca');
   formulario.addEventListener('submit',e=>{e.preventDefault();mostrar();});
   $('limpar').addEventListener('click',()=>{formulario.reset();mostrar();$('termo').focus();});
-  mostrar();
+  $('resultado').textContent='Carregando estabelecimentos…';
+  carregarDiretorio().catch(()=>{
+    $('resultado').textContent='Não foi possível carregar os estabelecimentos. Atualize a página para tentar novamente.';
+  });
 }
 
