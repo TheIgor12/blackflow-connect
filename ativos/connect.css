@@ -7,3 +7,7 @@
 .agenda-direta{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.55rem .9rem;border-radius:10px;background:#4536d0;color:#fff;font-weight:800;text-decoration:none;width:fit-content;max-width:100%}
 .agenda-direta:hover{background:#3326a6}.agenda-direta:focus-visible{outline:3px solid #3326a6;outline-offset:3px}
 #perfil-corpo .agenda-direta{margin:.6rem 0 1.2rem}
+
+.results-head{flex-wrap:wrap}.results-head .clear{min-height:44px}
+#perfil-corpo{overflow-wrap:anywhere}
+@media(max-width:360px){.top nav{min-width:0}.navpro{white-space:normal;text-align:center;line-height:1.2}}

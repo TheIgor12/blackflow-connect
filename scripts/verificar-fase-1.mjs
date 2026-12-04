@@ -29,19 +29,23 @@ assert.deepEqual(municipais.slice(0,6),['Guaramirim','Massaranduba','Corupá','S
 assert.match(html,/connect-src https:\/\/blszdbjpxgtloblxlusr\.supabase\.co/);
 const code=ler('ativos/connect.js');
 assert.doesNotMatch(code,/innerHTML|localStorage|sessionStorage|service_role|sb_secret/i);
-assert.match(code,/\/rest\/v1\/rpc\/bf_connect_diretorio/);
+assert.match(code,/\/rest\/v1\/rpc\/bf_connect_diretorio_v2/);
 const ctx=vm.createContext({URL});
 vm.runInContext(code,ctx);
 const result=expr=>JSON.parse(JSON.stringify(vm.runInContext(expr,ctx)));
 const perfis = result(`[
-  perfilPublico({nome:'Clínica Exemplo',cidade:'Jaraguá do Sul',uf:'SC',segmento:'podologia',agenda:'clinica-exemplo'}),
+  perfilPublico({nome:'Clínica Exemplo',cidade:'Jaraguá do Sul',uf:'SC',segmento:'podologia',agenda:'clinica-exemplo',servicos:['  Podoprofilaxia  ','Podoprofilaxia','Limpeza dos pés',14,'Inválido\\n']}),
   perfilPublico({nome:'Clínica Exemplo',cidade:'São Paulo',uf:'SP',segmento:'odontologia',agenda:'exemplo-sp'}),
   perfilPublico({nome:'Inválido',cidade:'São Paulo',uf:'SP',segmento:'invalido',agenda:'exemplo-invalido'})
 ]`);
 assert.equal(perfis[2],null);
+assert.deepEqual(perfis[0].servicos,['Podoprofilaxia','Limpeza dos pés']);
 const dados = JSON.stringify(perfis.slice(0,2));
 assert.deepEqual(result(`filtrar(${dados},'Jaragua do Sul','podologia','exemplo').map(p=>p.id)`),['clinica-exemplo']);
 assert.deepEqual(result(`filtrar(${dados},'São Paulo / SP','odontologia','exemplo').map(p=>p.id)`),['exemplo-sp']);
+assert.deepEqual(result(`filtrar(${dados},'Jaraguá do Sul','Podologia','podoprofilaxia pes').map(p=>p.id)`),['clinica-exemplo']);
+assert.deepEqual(result(`filtrar(${dados},'','','cirurgia').map(p=>p.id)`),[]);
+assert.match(html,/id="tentar-diretorio"[^>]*hidden/);
 for(const endereco of ['https://externo.example/a/clinica-demo','//blackflow.app.br','c=clinica-demo','../agenda','nome@dominio','a','A-b']){
  assert.equal(vm.runInContext('linkDaAgenda('+JSON.stringify(endereco)+')',ctx),'');
 }

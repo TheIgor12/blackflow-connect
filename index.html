@@ -9,8 +9,8 @@
 <meta name="description" content="Encontre estabelecimentos no BlackFlow Connect e consulte a agenda oficial de cada negócio.">
 <meta name="theme-color" content="#0a0820">
 <title>BlackFlow Connect | Encontre estabelecimentos e consulte horários</title>
-<link rel="stylesheet" href="./ativos/connect.css?v=organico-1">
-<script src="./ativos/connect.js?v=connect-cadastro-1" type="module"></script>
+<link rel="stylesheet" href="./ativos/connect.css?v=connect-servicos-2">
+<script src="./ativos/connect.js?v=connect-servicos-2" type="module"></script>
 <link rel="canonical" href="https://connectblackflow.app.br/"><style>
 #consentimento-connect{width:min(32rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);margin:auto;padding:clamp(1rem,4vw,1.65rem);overflow:auto;border:1px solid #ded9f1;border-radius:1.2rem;color:#17143d;background:#fff;box-shadow:0 12px 52px #0a08204d}
 #consentimento-connect::backdrop{background:#0a082063}
@@ -353,7 +353,7 @@
 <label class="keyword"><span>Serviço ou nome</span><input id="termo" name="termo" type="search" maxlength="100" placeholder="Ex.: podologia"></label>
 <button class="primary search-button" type="submit">Buscar <b aria-hidden="true">↗</b></button>
 </form>
-<div class="results-head"><p id="resultado" role="status" aria-live="polite"></p><button id="limpar" class="clear" type="button">Limpar filtros</button></div>
+<div class="results-head"><p id="resultado" role="status" aria-live="polite"></p><div><button id="tentar-diretorio" class="clear" type="button" hidden>Tentar novamente</button> <button id="limpar" class="clear" type="button">Limpar filtros</button></div></div>
 <div id="perfis" class="cards"></div>
 <noscript><p>Ative o JavaScript para consultar os estabelecimentos e abrir a agenda.</p></noscript>
 </div></section>

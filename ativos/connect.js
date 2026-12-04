@@ -1,4 +1,6 @@
 let agendas = [];
+let estadoDiretorio = 'inicial';
+let perfilDiretoAberto = false;
 const categorias = {
   podologia:'Podologia', estetica:'Estética', beleza:'Beleza',
   barbearia:'Barbearia', biomedicina:'Biomedicina', odontologia:'Odontologia'
@@ -7,26 +9,47 @@ const municipioFiltro = p => p.uf==='SC'?p.cidade:p.cidade+' / '+p.uf;
 const localizacao = p => p.cidade+', '+p.uf;
 function perfilPublico(p) {
   if (!p || !Object.hasOwn(categorias,p.segmento) || !linkDaAgenda(p.agenda)) return null;
-  return {...p,id:p.agenda,categoria:categorias[p.segmento],servicos:[]};
+  const servicos=Array.isArray(p.servicos)?[...new Set(p.servicos
+    .filter(x=>typeof x==='string'&&!/[\u0000-\u001f\u007f]/.test(x))
+    .map(x=>x.trim()).filter(x=>x.length>0&&x.length<=160))].slice(0,500):[];
+  return {id:p.agenda,agenda:p.agenda,categoria:categorias[p.segmento],servicos,
+    nome:p.nome,cidade:p.cidade,uf:p.uf,endereco:p.endereco,disponivel:p.disponivel===true};
 }
 async function carregarDiretorio() {
-  const resposta=await fetch('https://blszdbjpxgtloblxlusr.supabase.co/rest/v1/rpc/bf_connect_diretorio',{
-    headers:{apikey:'sb_publishable_0Tns_mDN2N1iQmw_sEzFXw_SRMy1uXK'}, cache:'no-store'
-  });
-  if(!resposta.ok)throw new Error('Diretório indisponível');
-  const dados=await resposta.json();
-  agendas=dados.map(perfilPublico).filter(Boolean);
-  const cidades=$('cidade'), existentes=new Set([...cidades.options].map(o=>normalizar(o.value)));
-  for(const perfil of agendas){
-    const cidade=municipioFiltro(perfil), chave=normalizar(cidade);
-    if(existentes.has(chave))continue;
-    cidades.add(new Option(cidade,cidade));
-    existentes.add(chave);
-  }
+  if(estadoDiretorio==='carregando')return;
+  estadoDiretorio='carregando';
   mostrar();
-  const slug=new URLSearchParams(location.search).get('agenda');
-  const perfil=agendas.find(p=>p.agenda===slug);
-  if(perfil)abrirPerfil(perfil);
+  const cancelamento=new AbortController();
+  const prazo=setTimeout(()=>cancelamento.abort(),12000);
+  try{
+    const resposta=await fetch('https://blszdbjpxgtloblxlusr.supabase.co/rest/v1/rpc/bf_connect_diretorio_v2',{
+      headers:{apikey:'sb_publishable_0Tns_mDN2N1iQmw_sEzFXw_SRMy1uXK'},cache:'no-store',signal:cancelamento.signal
+    });
+    if(!resposta.ok)throw new Error('Diretório indisponível');
+    const dados=await resposta.json();
+    if(!Array.isArray(dados))throw new Error('Dados do diretório indisponíveis');
+    agendas=dados.map(perfilPublico).filter(Boolean);
+    const cidades=$('cidade'), existentes=new Set([...cidades.options].map(o=>normalizar(o.value)));
+    for(const perfil of agendas){
+      const cidade=municipioFiltro(perfil), chave=normalizar(cidade);
+      if(existentes.has(chave))continue;
+      cidades.add(new Option(cidade,cidade));
+      existentes.add(chave);
+    }
+    estadoDiretorio='pronto';
+  }catch(_){
+    agendas=[];
+    estadoDiretorio='erro';
+  }finally{
+    clearTimeout(prazo);
+    mostrar();
+  }
+  if(estadoDiretorio==='pronto'&&!perfilDiretoAberto){
+    perfilDiretoAberto=true;
+    const slug=new URLSearchParams(location.search).get('agenda');
+    const perfil=agendas.find(p=>p.agenda===slug);
+    if(perfil)abrirPerfil(perfil);
+  }
 }
 const normalizar = texto => String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function filtrar(itens, cidade, categoria, termo) {
@@ -67,13 +90,29 @@ function abrirPerfil(p) {
   $('perfil-selo').textContent='AGENDA DA CLÍNICA';
   body.replaceChildren(title,criar('p',p.categoria+' · '+localizacao(p)));
   if(p.endereco)body.append(criar('p',p.endereco));
+  if(p.servicos.length){
+    const subtitulo=criar('h3','Serviços publicados na agenda');
+    const menu=criar('ul');
+    for(const nome of p.servicos.slice(0,12))menu.append(criar('li',nome));
+    body.append(subtitulo,menu);
+    if(p.servicos.length>12)body.append(criar('p','Consulte os demais serviços na agenda.'));
+  }
   if(agenda)body.append(criar('p',p.disponivel?'Consulte e agende na agenda oficial.':'Os horários serão exibidos quando o estabelecimento configurar a agenda.'),agenda);
   if(!d.open)d.showModal();
 }
 function mostrar() {
+  const lista=$('perfis'), indisponivel=estadoDiretorio!=='pronto';
+  $('tentar-diretorio').hidden=estadoDiretorio!=='erro';
+  $('perfis').setAttribute('aria-busy',estadoDiretorio==='carregando'?'true':'false');
+  if(indisponivel){
+    $('resultado').textContent=estadoDiretorio==='erro'
+      ?'Não foi possível carregar os estabelecimentos. Tente novamente.'
+      :'Carregando estabelecimentos…';
+    lista.replaceChildren();
+    return;
+  }
   const perfis=filtrar(agendas,$('cidade').value,$('categoria').value,$('termo').value);
   $('resultado').textContent=perfis.length===1?'1 resultado':perfis.length+' resultados';
-  const lista=$('perfis');
   if(!perfis.length){lista.replaceChildren(criar('p','Nenhum resultado para essa busca. Tente outra cidade ou serviço.','empty'));return;}
   lista.replaceChildren(...perfis.map(p=>{
     const card=criar('article',undefined,'card'), banner=criar('div',undefined,'card-banner'), body=criar('div',undefined,'card-body');
@@ -104,9 +143,6 @@ if(typeof document!=='undefined'){
   const formulario=$('busca');
   formulario.addEventListener('submit',e=>{e.preventDefault();mostrar();});
   $('limpar').addEventListener('click',()=>{formulario.reset();mostrar();$('termo').focus();});
-  $('resultado').textContent='Carregando estabelecimentos…';
-  carregarDiretorio().catch(()=>{
-    $('resultado').textContent='Não foi possível carregar os estabelecimentos. Atualize a página para tentar novamente.';
-  });
+  $('tentar-diretorio').addEventListener('click',carregarDiretorio);
+  carregarDiretorio();
 }
-
