@@ -75,10 +75,12 @@ function agendaDoLinkRecebido(texto) {
   const link=/^https:\/\/blackflow\.app\.br\/a\/?\?c=([a-z0-9-]+)$/.exec(texto.trim());
   return link ? linkDaAgenda(link[1]) : '';
 }
+const avisoSemAgenda = 'Agenda ainda não configurada';
 function botaoAgenda(p) {
+  if(!p.disponivel)return null;
   const href=linkDaAgenda(p.agenda);
   if(!href)return null;
-  const rotulo=p.disponivel?'Ver horários':'Consultar agenda';
+  const rotulo='Ver horários';
   const a=criar('a',rotulo,'agenda-direta');a.href=href;a.rel='noreferrer';
   a.setAttribute('aria-label',rotulo+': '+p.nome);
   return a;
@@ -87,7 +89,7 @@ function abrirPerfil(p) {
   const d=$('perfil'), body=$('perfil-corpo');
   const title=criar('h2',p.nome);title.id='perfil-titulo';
   const agenda=botaoAgenda(p);
-  $('perfil-selo').textContent='AGENDA DA CLÍNICA';
+  $('perfil-selo').textContent=agenda?'AGENDA DA CLÍNICA':'PERFIL DO ESTABELECIMENTO';
   body.replaceChildren(title,criar('p',p.categoria+' · '+localizacao(p)));
   if(p.endereco)body.append(criar('p',p.endereco));
   if(p.servicos.length){
@@ -95,9 +97,10 @@ function abrirPerfil(p) {
     const menu=criar('ul');
     for(const nome of p.servicos.slice(0,12))menu.append(criar('li',nome));
     body.append(subtitulo,menu);
-    if(p.servicos.length>12)body.append(criar('p','Consulte os demais serviços na agenda.'));
+    if(p.servicos.length>12&&agenda)body.append(criar('p','Consulte os demais serviços na agenda.'));
   }
-  if(agenda)body.append(criar('p',p.disponivel?'Consulte e agende na agenda oficial.':'Os horários serão exibidos quando o estabelecimento configurar a agenda.'),agenda);
+  if(agenda)body.append(criar('p','Consulte e agende na agenda oficial.'),agenda);
+  else body.append(criar('p',avisoSemAgenda+'. Os horários serão exibidos quando o estabelecimento configurar a agenda.','agenda-status'));
   if(!d.open)d.showModal();
 }
 function mostrar() {
@@ -117,13 +120,14 @@ function mostrar() {
   lista.replaceChildren(...perfis.map(p=>{
     const card=criar('article',undefined,'card'), banner=criar('div',undefined,'card-banner'), body=criar('div',undefined,'card-body');
     const agenda=botaoAgenda(p);
-    banner.append(criar('span',p.categoria.toUpperCase()+' · AGENDA DA CLÍNICA'));
+    banner.append(criar('span',p.categoria.toUpperCase()+(agenda?' · AGENDA DA CLÍNICA':' · PERFIL')));
     const b=criar('button','Ver perfil');b.type='button';
     b.setAttribute('aria-label','Ver perfil: '+p.nome);
     b.addEventListener('click',()=>abrirPerfil(p));
     body.append(criar('h3',p.nome),criar('p',localizacao(p)));
     if(p.endereco)body.append(criar('p',p.endereco));
     if(agenda)body.append(agenda);
+    else body.append(criar('p',avisoSemAgenda,'agenda-status'));
     body.append(b);
     card.append(banner,body);return card;
   }));
