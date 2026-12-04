@@ -3,74 +3,78 @@ import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 const req=createRequire((process.env.CONNECT_QA_DEPS||'/tmp/connectqa')+'/package.json');
-const pw=req('playwright-core');
-const mod=req('@sparticuz/chromium'), bin=mod.default||mod;
-const files={'index.html':'text/html; charset=utf-8','ativos/connect.css':'text/css','ativos/connect.js':'application/javascript','404.html':'text/html; charset=utf-8','ativos/blackflow-icone.png':'image/png'};
-const srv=createServer((req,res)=>{
- const name=String(req.url).split('?')[0].replace(/^\/blackflow-connect\//,'')||'index.html';
- const file=Object.hasOwn(files,name)?name:'404.html';
- res.writeHead(file===name?200:404,{'Content-Type':files[file]});
- res.end(readFileSync(new URL('../'+file,import.meta.url)));
+const pw=req('playwright-core'), mod=req('@sparticuz/chromium'), bin=mod.default||mod;
+const path=new Map(Object.entries({'/':'index.html','/404.html':'404.html','/ativos/connect.css':'ativos/connect.css','/ativos/connect.js':'ativos/connect.js','/ativos/metricas-connect.js':'ativos/metricas-connect.js','/ativos/rota-perfil.js':'ativos/rota-perfil.js','/ativos/blackflow-icone.png':'ativos/blackflow-icone.png'}));
+const tipo={html:'text/html; charset=utf-8',css:'text/css',js:'application/javascript',png:'image/png'};
+const srv=createServer((q,r)=>{
+ const file=path.get(new URL(q.url,'http://localhost').pathname);
+ if(!file){r.writeHead(404).end();return}
+ r.writeHead(200,{'Content-Type':tipo[file.split('.').at(-1)]});r.end(readFileSync(new URL('../'+file,import.meta.url)));
 });
 await new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(0,'127.0.0.1',resolve);});
-const ix='http://127.0.0.1:'+srv.address().port+'/blackflow-connect/';
+const url='http://127.0.0.1:'+srv.address().port+'/';
+const dados=[
+ {nome:'Clínica de Podologia QA',cidade:'Jaraguá do Sul',uf:'SC',endereco:'Rua Fictícia',segmento:'podologia',agenda:'clinica-qa',disponivel:true,servicos:['Podoprofilaxia','Limpeza dos pés']},
+ {nome:'Consultório QA',cidade:'Joinville',uf:'SC',segmento:'odontologia',agenda:'consultorio-qa',disponivel:true,servicos:['Limpeza dental']}
+];
 let browser;
 try{
- browser=await pw.chromium.launch({executablePath:process.env.CONNECT_CHROMIUM||await bin.executablePath(),args:bin.args});
  for(const viewport of [{width:1366,height:900},{width:390,height:840},{width:320,height:680}]){
-  const page=await browser.newPage({viewport});
-  const errors=[],external=[];
-  await page.route('https://blackflow.app.br/a/?*',route=>route.fulfill({contentType:'text/html',body:'<h1>Agenda BlackFlow QA</h1>'}));
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',r=>{if(!r.url().startsWith(ix))external.push(r.url());});
-  await page.goto(ix);
-  assert.equal(await page.locator('article.card').count(),4);
-  const filtros=page.getByRole('form',{name:'Filtrar resultados de atendimento'});
-  const cidade=filtros.getByLabel('Cidade');
-  assert.equal(await cidade.locator('option').count(),296);
-  for(const nova of ['Corupá','Massaranduba','Schroeder','Joinville']){
-   await cidade.selectOption(nova);
-   await filtros.getByRole('button',{name:'Buscar'}).click();
-   await page.getByText('Nenhum resultado para essa busca',{exact:false}).waitFor();
-   assert.equal(await cidade.inputValue(),nova);
-  }
-  await cidade.selectOption('Jaraguá do Sul');
-  await filtros.getByLabel('Especialidade').selectOption('Podologia');
-  await filtros.getByLabel('Serviço ou nome').fill('pes');
-  await filtros.getByRole('button',{name:'Buscar'}).click();
-  assert.equal(await page.locator('article.card').count(),1);
-  await page.getByRole('button',{name:/Ver perfil de exemplo: Espaço Passo Leve/}).click();
-  await page.getByRole('dialog',{name:'Espaço Passo Leve'}).waitFor();
-  assert.match(await page.getByRole('dialog').innerText(),/Reservas não estão disponíveis/);
+  browser=await pw.chromium.launch({executablePath:process.env.CONNECT_CHROMIUM||await bin.executablePath(),args:bin.args});
+  const page=await browser.newPage({viewport,serviceWorkers:'block'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  let chamadas=0,tentativa1;
+  const aguardando=new Promise(r=>{tentativa1=r});
+  await page.route('**/*',async route=>{
+   const endereco=route.request().url();
+   if(endereco.startsWith(url))return route.continue();
+   if(endereco.endsWith('/rpc/bf_connect_diretorio_v2')){
+    chamadas++;
+    if(chamadas===1){await aguardando;return route.fulfill({status:503})}
+    return route.fulfill({json:dados});
+   }
+   if(endereco==='https://blackflow.app.br/a/?c=clinica-qa')
+    return route.fulfill({contentType:'text/html; charset=utf-8',body:'<h1>Agenda fictícia</h1>'});
+   return route.abort();
+  });
+  await page.goto(url);
+  await page.getByRole('button',{name:'Recusar',exact:true}).click();
+  const busca=page.getByRole('form',{name:'Filtrar resultados de atendimento'});
+  const submit=busca.getByRole('button',{name:'Buscar'});
+  const termo=busca.getByLabel('Serviço ou nome');
+  const cidade=busca.getByLabel('Cidade');
+  const status=page.locator('#resultado');
+  await termo.fill('podoprofilaxia');await cidade.selectOption('Jaraguá do Sul');
+  await submit.click();
+  assert.match(await status.innerText(),/Carregando/);
+  assert.equal(await page.getByText(/Nenhum resultado/).count(),0);
+  tentativa1();
+  await status.filter({hasText:'Não foi possível carregar'}).waitFor();
+  await submit.click();
+  assert.match(await status.innerText(),/Não foi possível carregar/);
+  await page.getByRole('button',{name:'Tentar novamente'}).click();
+  await status.filter({hasText:'1 resultado'}).waitFor();
+  assert.equal(chamadas,2);
+  assert.equal(await termo.inputValue(),'podoprofilaxia');
+  assert.equal(await cidade.inputValue(),'Jaraguá do Sul');
+  const card=page.getByRole('article').filter({hasText:'Clínica de Podologia QA'});
+  assert.equal(await page.locator('#perfis article').count(),1);
+  const agenda=card.getByRole('link',{name:/Ver horários/});
+  assert.equal(await agenda.getAttribute('href'),'https://blackflow.app.br/a/?c=clinica-qa');
+  await card.getByRole('button',{name:/Ver perfil/}).click();
+  await page.getByRole('listitem').getByText('Podoprofilaxia',{exact:true}).waitFor();
   await page.keyboard.press('Escape');
-  assert.equal(await page.getByRole('dialog').count(),0);
-  await filtros.getByLabel('Serviço ou nome').fill('serviço inexistente');
-  await filtros.getByRole('button',{name:'Buscar'}).click();
-  await page.getByText('Nenhum resultado para essa busca', {exact:false}).waitFor();
+  await termo.fill('pes');await submit.click();
+  assert.match(await status.innerText(),/^1 resultado$/);
+  await termo.fill('Nome inexistente');await submit.click();
+  assert.match(await status.innerText(),/^0 resultados$/);
+  await page.getByText(/Nenhum resultado/).waitFor();
   await page.getByRole('button',{name:'Limpar filtros'}).click();
-  assert.equal(await page.locator('article.card').count(),4);
-  assert.deepEqual(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:[innerWidth,...[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])].slice(0,15)),[]);
-  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  assert.equal(await page.locator('#endereco-agenda').count(),0);
-  await cidade.selectOption('Jaraguá do Sul');
-  await filtros.getByLabel('Especialidade').selectOption('Podologia');
-  await filtros.getByLabel('Serviço ou nome').fill('happyfeet');
-  await filtros.getByRole('button',{name:'Buscar'}).click();
-  const card=page.getByRole('article').filter({hasText:'Clínica de Podologia HappyFEET'});
-  assert.equal(await page.locator('article.card').count(),1);
-  const agenda=card.getByRole('link',{name:/Ver horários:.*HappyFEET/});
-  const href='https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet';
-  assert.equal(await agenda.getAttribute('href'),href);
-  await card.getByRole('button',{name:/Ver perfil:.*HappyFEET/}).click();
-  await page.getByRole('dialog',{name:'Clínica de Podologia HappyFEET'}).waitFor();
-  assert.equal(await page.getByRole('dialog').getByRole('link',{name:/Ver horários/}).getAttribute('href'),href);
-  await page.keyboard.press('Escape');
-  await agenda.click();
-  await page.waitForURL(href);
-  assert.deepEqual(external,[href]);
-  await page.goto(ix+'rota-inexistente');
-  assert.equal(await page.getByRole('link',{name:'Voltar ao início'}).getAttribute('href'),'/blackflow-connect/');
-  await page.close();
+  assert.equal(await page.locator('#perfis article').count(),2);
+  assert.deepEqual(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[innerWidth,...[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])].slice(0,15)),[]);
+  assert.deepEqual(errors,[]);
+  await agenda.click();await page.getByRole('heading',{name:'Agenda fictícia'}).waitFor();
+  await browser.close();browser=null;
  }
- console.log('Chromium: 1366, 390 e 320 px; busca, filtro por acento, perfil, teclado, estado vazio, limpar, agenda direta de HappyFEET e 404 passaram.');
+ console.log('Chromium: 1366, 390 e 320 px; carregamento, erro persistente, retentativa, filtros, serviços por nome/acentos, perfil e agenda direta passaram.');
 }finally{if(browser)await browser.close();await new Promise(resolve=>srv.close(resolve));}

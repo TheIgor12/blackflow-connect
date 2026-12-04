@@ -11,3 +11,15 @@ Identidade oficial: azul-noite #0A0820, violeta BlackFlow #5A4CFB e dourado Blac
 Domínio definitivo informado: connectblackflow.app.br. O CNAME do repositório documenta o destino; em GitHub Actions a função "Custom domain" deve ser configurada no GitHub após validação do DNS. Não desativar o endereço GitHub Pages antes disso.
 
 Filtro de cidades: os 295 municípios de SC, com os cinco indicados do Vale do Itapocu e Joinville em destaque. Nomes oficiais extraídos da [API de localidades do IBGE](https://servicodados.ibge.gov.br/api/v1/localidades/estados/42/municipios). Cidades disponíveis não implicam perfis publicados.
+
+### Busca por serviço
+
+O portal consulta `bf_connect_diretorio_v2` do BlackFlow. A migração
+`20261204023600_bf_connect_diretorio_v2.sql` deve estar aplicada antes de
+publicar esta versão. A API anterior não é alterada. A busca usa os nomes de
+serviços/combos que a clínica já publicou na agenda; valores, agenda
+interna, telefones e dados de pacientes não fazem parte da resposta.
+
+Para testar sem acessar a produção:
+`CONNECT_QA_DEPS=/tmp/connectqa node scripts/test-portal-browser.mjs`
+(com `playwright-core` e `@sparticuz/chromium` instalados nesse diretório).
