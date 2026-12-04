@@ -15,7 +15,7 @@ await new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(0,'127.
 const url='http://127.0.0.1:'+srv.address().port+'/';
 const dados=[
  {nome:'Clínica de Podologia QA',cidade:'Jaraguá do Sul',uf:'SC',endereco:'Rua Fictícia',segmento:'podologia',agenda:'clinica-qa',disponivel:true,servicos:['Podoprofilaxia','Limpeza dos pés']},
- {nome:'Consultório QA',cidade:'Joinville',uf:'SC',segmento:'odontologia',agenda:'consultorio-qa',disponivel:true,servicos:['Limpeza dental']}
+ {nome:'Consultório QA',cidade:'Joinville',uf:'SC',segmento:'odontologia',endereco:'Rua Fictícia Odonto, 27',agenda:'consultorio-qa',disponivel:false,servicos:['Limpeza dental']}
 ];
 let browser;
 try{
@@ -80,6 +80,16 @@ try{
   await page.getByText(/Nenhum resultado/).waitFor();
   await page.getByRole('button',{name:'Limpar filtros'}).click();
   assert.equal(await page.locator('#perfis article').count(),2);
+  const semAgenda=page.getByRole('article').filter({hasText:'Consultório QA'});
+  await semAgenda.getByText('Rua Fictícia Odonto, 27',{exact:true}).waitFor();
+  await semAgenda.getByText('Agenda ainda não configurada',{exact:true}).waitFor();
+  assert.equal(await semAgenda.getByRole('link').count(),0);
+  await semAgenda.getByRole('button',{name:/Ver perfil/}).click();
+  const perfil=page.locator('#perfil');
+  await perfil.getByText('Rua Fictícia Odonto, 27',{exact:true}).waitFor();
+  await perfil.getByText(/Agenda ainda não configurada/).waitFor();
+  assert.equal(await perfil.getByRole('link').count(),0);
+  await page.keyboard.press('Escape');
   assert.deepEqual(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[innerWidth,...[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])].slice(0,15)),[]);
   assert.equal(tagLoads,0);
   await page.locator('#preferencias-cookies').click();
@@ -99,5 +109,5 @@ try{
   assert.deepEqual(await page.evaluate(()=>policyWarnings),[]);
   await browser.close();browser=null;
  }
- console.log('Chromium: 1366, 390 e 320 px; carregamento, erro persistente, retentativa, filtros, serviços por nome/acentos, perfil e agenda direta, consentimento/recusa de métricas, referrer omitido e 404 passaram.');
+ console.log('Chromium: 1366, 390 e 320 px; carregamento, erro persistente, retentativa, filtros, serviços por nome/acentos, perfil, endereço sem agenda e agenda direta, consentimento/recusa de métricas, referrer omitido e 404 passaram.');
 }finally{if(browser)await browser.close();await new Promise(resolve=>srv.close(resolve));}
