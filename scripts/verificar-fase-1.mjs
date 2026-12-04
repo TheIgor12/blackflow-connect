@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {createHash} from 'node:crypto';
 const ler=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
 assert.equal(ler('CNAME'),'connectblackflow.app.br\n');
 assert.equal(ler('.nojekyll'),'');
@@ -17,7 +18,22 @@ assert.match(ponte,/for="agenda-link"/);
 assert.match(ponte,/input id="agenda-link"(?![^>]*\bname=)/);
 assert.match(html,/Ver quem já atende/);
 assert.match(html,/Esta vitrine não solicita dados pessoais/);
-assert.match(ler('404.html'),/noindex,nofollow/);
+const erro=ler('404.html');
+assert.match(erro,/noindex,nofollow/);
+for(const pagina of [html,erro]){
+ const policy=pagina.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1];
+ assert.match(policy,/default-src 'none'/);
+ for(const restricao of ['form-action','object-src','base-uri'])assert.ok(policy.includes(restricao+" 'none'"));
+ assert.doesNotMatch(policy,/unsafe-inline|unsafe-eval|frame-ancestors|report-uri/);
+ assert.match(pagina,/<meta name="referrer" content="no-referrer">/);
+}
+assert.doesNotMatch(html,/<script\s*>|<style>/i);
+assert.doesNotMatch(erro,/<script/i);
+assert.match(erro,/script-src 'none'/);
+const estilo404=erro.match(/<style>([\s\S]+?)<\/style>/)[1];
+assert.ok(erro.includes("sha256-"+createHash('sha256').update(estilo404).digest('base64')));
+assert.match(html,/src="\.\/ativos\/consentimento-connect\.js/);
+assert.ok(html.indexOf('src="./ativos/metricas-connect.js')<html.indexOf('src="./ativos/consentimento-connect.js'));
 assert.equal((ler('sitemap.xml').match(/<loc>/g)||[]).length,1);
 assert.match(html,/id="busca"/);
 const select=html.match(/<select id="cidade"[^>]*>([\s\S]*?)<\/select>/)[1];

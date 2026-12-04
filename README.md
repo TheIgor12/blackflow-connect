@@ -23,3 +23,18 @@ interna, telefones e dados de pacientes não fazem parte da resposta.
 Para testar sem acessar a produção:
 `CONNECT_QA_DEPS=/tmp/connectqa node scripts/test-portal-browser.mjs`
 (com `playwright-core` e `@sparticuz/chromium` instalados nesse diretório).
+
+### Política de navegação do portal
+
+A página principal aplica CSP por `meta` antes dos primeiros recursos,
+permitindo os arquivos locais e os destinos HTTPS existentes de diretório
+e métricas. A página 404 não executa JavaScript nem carrega recursos
+externos. O consentimento continua necessário para a tag de métricas;
+a auditoria no navegador usa respostas locais fictícias.
+
+A política em HTML não fornece HSTS, `X-Content-Type-Options`, proteção
+contra enquadramento de origem externa (`frame-ancestors`/`X-Frame-Options`)
+nem `Permissions-Policy` de resposta. Para configurar esses cabeçalhos, é
+preciso um provedor HTTP ou proxy de borda capaz de emiti-los. Não foram
+adicionados arquivos de configuração de cabeçalho sem efeito no GitHub Pages.
+O redirecionamento HTTPS é uma configuração de hospedagem separada.
