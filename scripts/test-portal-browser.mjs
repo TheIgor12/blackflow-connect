@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 const req=createRequire((process.env.CONNECT_QA_DEPS||'/tmp/connectqa')+'/package.json');
 const pw=req('playwright-core'), mod=req('@sparticuz/chromium'), bin=mod.default||mod;
-const path=new Map(Object.entries({'/':'index.html','/404.html':'404.html','/ativos/connect.css':'ativos/connect.css','/ativos/connect.js':'ativos/connect.js','/ativos/metricas-connect.js':'ativos/metricas-connect.js','/ativos/rota-perfil.js':'ativos/rota-perfil.js','/ativos/blackflow-icone.png':'ativos/blackflow-icone.png'}));
+const path=new Map(Object.entries({'/':'index.html','/404.html':'404.html','/ativos/consentimento-connect.js':'ativos/consentimento-connect.js','/ativos/consentimento-connect.css':'ativos/consentimento-connect.css','/ativos/connect.css':'ativos/connect.css','/ativos/connect.js':'ativos/connect.js','/ativos/metricas-connect.js':'ativos/metricas-connect.js','/ativos/rota-perfil.js':'ativos/rota-perfil.js','/ativos/blackflow-icone.png':'ativos/blackflow-icone.png'}));
 const tipo={html:'text/html; charset=utf-8',css:'text/css',js:'application/javascript',png:'image/png'};
 const srv=createServer((q,r)=>{
  const file=path.get(new URL(q.url,'http://localhost').pathname);
@@ -23,6 +23,8 @@ try{
   browser=await pw.chromium.launch({executablePath:process.env.CONNECT_CHROMIUM||await bin.executablePath(),args:bin.args});
   const page=await browser.newPage({viewport,serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{window.policyWarnings=[];addEventListener('securitypolicyviolation',e=>policyWarnings.push(e.effectiveDirective))});
+  let tagLoads=0;
   let chamadas=0,tentativa1;
   const aguardando=new Promise(r=>{tentativa1=r});
   await page.route('**/*',async route=>{
@@ -33,12 +35,19 @@ try{
     if(chamadas===1){await aguardando;return route.fulfill({status:503})}
     return route.fulfill({json:dados});
    }
-   if(endereco==='https://blackflow.app.br/a/?c=clinica-qa')
+   if(endereco.startsWith('https://www.googletagmanager.com/gtag/js?')){
+    tagLoads++;return route.fulfill({contentType:'application/javascript',body:'window.tagFixture=true'});
+   }
+   if(endereco==='https://blackflow.app.br/a/?c=clinica-qa'){
+    assert.equal(route.request().headers().referer,undefined);
     return route.fulfill({contentType:'text/html; charset=utf-8',body:'<h1>Agenda fictícia</h1>'});
+   }
    return route.abort();
   });
-  await page.goto(url);
+  await page.goto(url+'?utm_source=instagram&busca=nome-de-teste');
+  assert.equal(tagLoads,0);
   await page.getByRole('button',{name:'Recusar',exact:true}).click();
+  assert.equal(tagLoads,0);
   const busca=page.getByRole('form',{name:'Filtrar resultados de atendimento'});
   const submit=busca.getByRole('button',{name:'Buscar'});
   const termo=busca.getByLabel('Serviço ou nome');
@@ -72,9 +81,23 @@ try{
   await page.getByRole('button',{name:'Limpar filtros'}).click();
   assert.equal(await page.locator('#perfis article').count(),2);
   assert.deepEqual(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[innerWidth,...[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])].slice(0,15)),[]);
+  assert.equal(tagLoads,0);
+  await page.locator('#preferencias-cookies').click();
+  await page.getByRole('button',{name:'Aceitar',exact:true}).click();
+  await page.waitForFunction(()=>window.tagFixture===true);
+  assert.equal(tagLoads,1);
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(window.dataLayer)),/nome-de-teste/);
+  await page.locator('#preferencias-cookies').click();
+  await page.getByRole('button',{name:'Recusar',exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>policyWarnings),[]);
   assert.deepEqual(errors,[]);
   await agenda.click();await page.getByRole('heading',{name:'Agenda fictícia'}).waitFor();
+  await page.goto(url+'404.html');
+  await page.getByRole('heading',{name:'Página não encontrada'}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Voltar ao início'}).getAttribute('href'),'https://connectblackflow.app.br/');
+  assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).display),'grid');
+  assert.deepEqual(await page.evaluate(()=>policyWarnings),[]);
   await browser.close();browser=null;
  }
- console.log('Chromium: 1366, 390 e 320 px; carregamento, erro persistente, retentativa, filtros, serviços por nome/acentos, perfil e agenda direta passaram.');
+ console.log('Chromium: 1366, 390 e 320 px; carregamento, erro persistente, retentativa, filtros, serviços por nome/acentos, perfil e agenda direta, consentimento/recusa de métricas, referrer omitido e 404 passaram.');
 }finally{if(browser)await browser.close();await new Promise(resolve=>srv.close(resolve));}

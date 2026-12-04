@@ -1,0 +1,11 @@
+#consentimento-connect{width:min(32rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);margin:auto;padding:clamp(1rem,4vw,1.65rem);overflow:auto;border:1px solid #ded9f1;border-radius:1.2rem;color:#17143d;background:#fff;box-shadow:0 12px 52px #0a08204d}
+#consentimento-connect::backdrop{background:#0a082063}
+#consentimento-connect h2{font-size:1.35rem;margin:0 0 .7rem;padding-inline-end:3rem;line-height:1.24}
+#consentimento-connect p{margin:.5rem 0 .9rem;line-height:1.5}
+#consentimento-connect details{font-size:.9rem;margin:.65rem 0 1rem}
+#consentimento-connect summary{cursor:pointer;text-decoration:underline}
+#consentimento-connect .cookies-fechar{position:absolute;top:.45rem;right:.45rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:#f2effb;color:#19143c;font-size:1.25rem;cursor:pointer}
+#consentimento-connect .cookies-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#consentimento-connect .cookies-acoes button{min-height:2.75rem;padding:.45rem .35rem;border:1px solid #4b3aaa;border-radius:.6rem;background:#fff;color:#342680;font-weight:650;cursor:pointer}
+#consentimento-connect .cookies-acoes button:hover{background:#f2effb}
+#preferencias-cookies{padding:.25rem 0;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
