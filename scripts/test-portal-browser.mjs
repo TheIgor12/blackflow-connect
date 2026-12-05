@@ -14,7 +14,7 @@ const srv=createServer((q,r)=>{
 await new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(0,'127.0.0.1',resolve);});
 const url='http://127.0.0.1:'+srv.address().port+'/';
 const dados=[
- {nome:'Clínica de Podologia QA',cidade:'Jaraguá do Sul',uf:'SC',endereco:'Rua Fictícia',segmento:'podologia',agenda:'clinica-qa',disponivel:true,servicos:['Podoprofilaxia','Limpeza dos pés']},
+ {nome:'Clínica de Podologia QA',cidade:'Jaraguá do Sul',uf:'SC',endereco:'Rua Fictícia',segmento:'podologia',agenda:'clinica-de-podologia-happyfeet',disponivel:true,servicos:['Podoprofilaxia','Limpeza dos pés']},
  {nome:'Consultório QA',cidade:'Joinville',uf:'SC',segmento:'odontologia',endereco:'Rua Fictícia Odonto, 27',agenda:'consultorio-qa',disponivel:false,servicos:['Limpeza dental']}
 ];
 let browser;
@@ -38,7 +38,7 @@ try{
    if(endereco.startsWith('https://www.googletagmanager.com/gtag/js?')){
     tagLoads++;return route.fulfill({contentType:'application/javascript',body:'window.tagFixture=true'});
    }
-   if(endereco==='https://blackflow.app.br/a/?c=clinica-qa'){
+   if(endereco==='https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet'){
     assert.equal(route.request().headers().referer,undefined);
     return route.fulfill({contentType:'text/html; charset=utf-8',body:'<h1>Agenda fictícia</h1>'});
    }
@@ -69,9 +69,12 @@ try{
   const card=page.getByRole('article').filter({hasText:'Clínica de Podologia QA'});
   assert.equal(await page.locator('#perfis article').count(),1);
   const agenda=card.getByRole('link',{name:/Ver horários/});
-  assert.equal(await agenda.getAttribute('href'),'https://blackflow.app.br/a/?c=clinica-qa');
+  assert.equal(await agenda.getAttribute('href'),'https://blackflow.app.br/a/?c=clinica-de-podologia-happyfeet');
   await card.getByRole('button',{name:/Ver perfil/}).click();
   await page.getByRole('listitem').getByText('Podoprofilaxia',{exact:true}).waitFor();
+  const site=page.locator('#perfil').getByRole('link',{name:'Visitar site oficial'});
+  assert.equal(await site.getAttribute('href'),'https://clinicahappyfeet.com.br/?utm_source=blackflow_connect&utm_medium=referral&utm_campaign=happyfeet_agendamento');
+  assert.equal(await site.getAttribute('rel'),'noreferrer');
   await page.keyboard.press('Escape');
   await termo.fill('pes');await submit.click();
   assert.match(await status.innerText(),/^1 resultado$/);

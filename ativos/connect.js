@@ -85,6 +85,15 @@ function botaoAgenda(p) {
   a.setAttribute('aria-label',rotulo+': '+p.nome);
   return a;
 }
+// Vínculo verificado do piloto; não deriva um destino de dados do diretório ou da URL.
+function siteOficial(p) {
+  if(p.agenda!=='clinica-de-podologia-happyfeet')return null;
+  const a=criar('a','Visitar site oficial','agenda-direta');
+  a.href='https://clinicahappyfeet.com.br/?utm_source=blackflow_connect&utm_medium=referral&utm_campaign=happyfeet_agendamento';
+  a.rel='noreferrer';
+  a.setAttribute('data-site-oficial','');
+  return a;
+}
 function abrirPerfil(p) {
   const d=$('perfil'), body=$('perfil-corpo');
   const title=criar('h2',p.nome);title.id='perfil-titulo';
@@ -101,6 +110,8 @@ function abrirPerfil(p) {
   }
   if(agenda)body.append(criar('p','Consulte e agende na agenda oficial.'),agenda);
   else body.append(criar('p',avisoSemAgenda+'. Os horários serão exibidos quando o estabelecimento configurar a agenda.','agenda-status'));
+  const site=siteOficial(p);
+  if(site){const linha=criar('p');linha.append(site);body.append(linha);}
   if(!d.open)d.showModal();
 }
 function mostrar() {

@@ -4,13 +4,14 @@
  const id = tag?.dataset.ga4Connect || '';
  const key = 'bf-connect-analytics-v1';
  const destino = 'https://connectblackflow.app.br/';
- const origens = new Set(['instagram','planetabrasileiro','google','bing']);
+ const origens = new Map([['instagram','social'],['planetabrasileiro','referral'],
+   ['senior_bem_estar','referral'],['site_happyfeet','referral'],['google','organic'],['bing','organic']]);
  const source = new URLSearchParams(location.search).get('utm_source');
  const canal = origens.has(source) ? source : 'direto_ou_outro';
  const safeURL = new URL(destino);
  if (origens.has(source)) {
    safeURL.searchParams.set('utm_source', source);
-   safeURL.searchParams.set('utm_medium', source==='instagram'?'social':source==='planetabrasileiro'?'referral':'organic');
+   safeURL.searchParams.set('utm_medium', origens.get(source));
  }
  let enabled = false, started = false;
  const eligible = /^G-[A-Z0-9]{8,15}$/.test(id);
@@ -18,7 +19,7 @@
  const read=()=>{try{return localStorage.getItem(key)}catch{return null}};
  const write=v=>{try{localStorage.setItem(key,v)}catch{}};
  function event(name) {
-  if (!enabled || !eligible || !['page_view','agenda_click','whatsapp_click'].includes(name)) return;
+  if (!enabled || !eligible || !['page_view','agenda_click','whatsapp_click','clinic_site_click'].includes(name)) return;
   window.gtag('event', name, bits());
  }
  function allow(loud=true) {
@@ -54,6 +55,7 @@
    const a=e.target.closest('a[href]');if(!a)return;
    const u=new URL(a.href);
    if(u.origin==='https://blackflow.app.br' && u.pathname==='/a/' && a.matches('.agenda-direta'))event('agenda_click');
+   if(u.origin==='https://clinicahappyfeet.com.br' && u.pathname==='/' && a.matches('[data-site-oficial]'))event('clinic_site_click');
    if(u.origin==='https://wa.me' && a.matches('[data-contato-marca]'))event('whatsapp_click');
  });
 })();
