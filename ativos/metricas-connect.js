@@ -6,12 +6,14 @@
  const destino = 'https://connectblackflow.app.br/';
  const origens = new Map([['instagram','social'],['planetabrasileiro','referral'],
    ['senior_bem_estar','referral'],['site_happyfeet','referral'],['google','organic'],['bing','organic']]);
- const source = new URLSearchParams(location.search).get('utm_source');
- const canal = origens.has(source) ? source : 'direto_ou_outro';
+ const params = new URLSearchParams(location.search);
+ const source = params.get('utm_source');
+ const paid = source === 'site_happyfeet' && params.get('utm_medium') === 'paid_referral';
+ const canal = paid ? 'site_happyfeet_ads' : origens.has(source) ? source : 'direto_ou_outro';
  const safeURL = new URL(destino);
  if (origens.has(source)) {
    safeURL.searchParams.set('utm_source', source);
-   safeURL.searchParams.set('utm_medium', origens.get(source));
+   safeURL.searchParams.set('utm_medium', paid ? 'paid_referral' : origens.get(source));
  }
  let enabled = false, started = false;
  const eligible = /^G-[A-Z0-9]{8,15}$/.test(id);
